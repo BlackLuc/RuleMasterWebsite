@@ -220,6 +220,7 @@ function renderSettings(settings, channels, roles) {
     const logging = settings.logging || {};
     const welcome = settings.welcome || {};
     const permissions = settings.permissions || {};
+    const automod = settings.automod || {};
 
     if (!content) return;
     pageTitle.textContent = "Settings";
@@ -268,6 +269,50 @@ function renderSettings(settings, channels, roles) {
                         <input type="checkbox" id="deleteLinks" ${moderation.deleteLinks ? "checked" : ""}>
                         <span></span>
                     </label>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>AutoMod (Advanced)</h3>
+                <p class="muted">Spam, caps, banned words and mention protection.</p>
+                <br>
+                <div class="switch-row">
+                    <span>AutoMod enabled</span>
+                    <label class="switch">
+                        <input type="checkbox" id="automodEnabled" ${automod.enabled ? "checked" : ""}>
+                        <span></span>
+                    </label>
+                </div>
+                <br>
+                <div class="switch-row">
+                    <span>Caps filter</span>
+                    <label class="switch">
+                        <input type="checkbox" id="automodCaps" ${automod.caps ? "checked" : ""}>
+                        <span></span>
+                    </label>
+                </div>
+                <br>
+                <div class="switch-row">
+                    <span>Spam filter</span>
+                    <label class="switch">
+                        <input type="checkbox" id="automodSpam" ${automod.spam ? "checked" : ""}>
+                        <span></span>
+                    </label>
+                </div>
+                <br>
+                <div class="field">
+                    <label for="automodBadWords">Banned words (comma separated)</label>
+                    <input id="automodBadWords" value="${escapeHtml((automod.badWords || []).join(", "))}" placeholder="badword1, badword2">
+                </div>
+                <br>
+                <div class="field">
+                    <label for="automodMentions">Max mentions per message</label>
+                    <input id="automodMentions" type="number" value="${automod.maxMentions || 5}">
+                </div>
+                <br>
+                <div class="field">
+                    <label for="automodTimeout">Timeout on violation (seconds, 0=none)</label>
+                    <input id="automodTimeout" type="number" value="${automod.timeoutSeconds || 0}">
                 </div>
             </div>
 
@@ -335,6 +380,20 @@ function renderSettings(settings, channels, roles) {
                 </div>
             </div>
 
+            <div class="card">
+                <h3>Custom Commands</h3>
+                <p class="muted">Manage via <code>/customcommand</code> in Discord. Current list:</p>
+                <br>
+                <div id="customCommandsList" class="muted">${(settings.customCommands || []).length ? (settings.customCommands || []).map((c) => `<div><code>${escapeHtml(c.trigger)}</code> → ${escapeHtml(c.response)}</div>`).join("") : "None"}</div>
+            </div>
+
+            <div class="card">
+                <h3>Reaction Roles</h3>
+                <p class="muted">Manage via <code>/reactionrole</code> in Discord. Current bindings:</p>
+                <br>
+                <div id="reactionRolesList" class="muted">${(settings.reactionRoles || []).length ? (settings.reactionRoles || []).map((r) => `<div>${escapeHtml(r.emoji)} on ${r.messageId} → <@&${r.roleId}></div>`).join("") : "None"}</div>
+            </div>
+
             <button class="btn btn-discord-lg" id="saveSettingsBtn">Save Settings</button>
         </div>
     `;
@@ -354,12 +413,23 @@ function renderSettings(settings, channels, roles) {
             welcome: {
                 enabled: document.getElementById("welcomeEnabled").checked,
                 channelId: document.getElementById("welcomeChannel").value,
-                message: document.getElementById("welcomeMessage").value
+                message: document.getElementById("welcomeMessage").value,
+                autoRoleId: welcome.autoRoleId || null
             },
             permissions: {
                 adminRoleId: document.getElementById("adminRole").value,
                 modRoleId: document.getElementById("modRole").value
-            }
+            },
+            automod: {
+                enabled: document.getElementById("automodEnabled").checked,
+                caps: document.getElementById("automodCaps").checked,
+                spam: document.getElementById("automodSpam").checked,
+                badWords: document.getElementById("automodBadWords").value.split(",").map((w) => w.trim()).filter(Boolean),
+                maxMentions: parseInt(document.getElementById("automodMentions").value, 10) || 5,
+                timeoutSeconds: parseInt(document.getElementById("automodTimeout").value, 10) || 0
+            },
+            reactionRoles: settings.reactionRoles || [],
+            customCommands: settings.customCommands || []
         };
 
         await saveServerSettings(newSettings);
@@ -431,7 +501,7 @@ async function navigateTo(page) {
                 </div>
                 <div class="card stat">
                     <small>Commands</small>
-                    <strong>9</strong>
+                    <strong>19</strong>
                 </div>
                 <div class="card stat">
                     <small>Status</small>
@@ -449,7 +519,7 @@ async function navigateTo(page) {
             <p class="muted">RuleMaster slash commands.</p>
             <br>
             <div class="grid">
-                ${["announce", "help", "moderation", "roblox", "rules", "settings", "staff", "stats", "suggest"]
+                ${["afk", "announce", "automod", "avatar", "customcommand", "help", "moderation", "poll", "reactionrole", "remind", "roblox", "rules", "serverinfo", "settings", "staff", "stats", "suggest", "userinfo", "welcome"]
                     .map((cmd) => `<div class="card"><code>/${cmd}</code><p class="muted">RuleMaster command</p></div>`)
                     .join("")}
             </div>
