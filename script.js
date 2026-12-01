@@ -255,6 +255,14 @@ function renderSettings(settings, channels, roles, categories) {
         return opts;
     };
 
+    const buildRoleOptions = (selectedId) => {
+        let opts = `<option value="">-- Select Role --</option>`;
+        (roles || []).forEach((r) => {
+            opts += `<option value="${r.id}" ${r.id === selectedId ? "selected" : ""}>@${escapeHtml(r.name)}</option>`;
+        });
+        return opts;
+    };
+
     const buildCategoryOptions = (selectedId) => {
         let opts = `<option value="">-- Select Category --</option>`;
         (categories || []).forEach((c) => {
