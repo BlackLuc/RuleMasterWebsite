@@ -192,7 +192,8 @@ async function loadServerSettings(guildId) {
         try {
             detailsData = await apiFetch(`/api/servers/${guildId}/details`);
         } catch (err) {
-            showToast("Bot is not in this server or missing permissions. Channel/role lists unavailable. Invite the bot first.");
+            const extra = err.message ? ` (${err.message})` : "";
+            showToast("Bot is not in this server or missing permissions" + extra + ". Invite the bot first.");
         }
         renderSettings(settingsData.settings || {}, detailsData.channels || [], detailsData.roles || [], detailsData.categories || []);
     } catch (error) {
