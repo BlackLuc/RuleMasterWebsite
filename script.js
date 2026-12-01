@@ -187,14 +187,16 @@ function selectServer(server) {
 
 async function loadServerSettings(guildId) {
     try {
-        const [settingsData, detailsData] = await Promise.all([
-            apiFetch(`/api/settings/${guildId}`),
-            apiFetch(`/api/servers/${guildId}/details`).catch(() => ({ channels: [], roles: [], categories: [] }))
-        ]);
-
+        const settingsData = await apiFetch(`/api/settings/${guildId}`);
+        let detailsData = { channels: [], roles: [], categories: [] };
+        try {
+            detailsData = await apiFetch(`/api/servers/${guildId}/details`);
+        } catch (err) {
+            showToast("Bot is not in this server or missing permissions. Channel/role lists unavailable. Invite the bot first.");
+        }
         renderSettings(settingsData.settings || {}, detailsData.channels || [], detailsData.roles || [], detailsData.categories || []);
     } catch (error) {
-        showToast("Could not load server settings.");
+        showToast("Could not load server settings: " + (error.message || error));
     }
 }
 
