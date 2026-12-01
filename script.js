@@ -189,10 +189,10 @@ async function loadServerSettings(guildId) {
     try {
         const [settingsData, detailsData] = await Promise.all([
             apiFetch(`/api/settings/${guildId}`),
-            apiFetch(`/api/servers/${guildId}/details`).catch(() => ({ channels: [], roles: [] }))
+            apiFetch(`/api/servers/${guildId}/details`).catch(() => ({ channels: [], roles: [], categories: [] }))
         ]);
 
-        renderSettings(settingsData.settings || {}, detailsData.channels || [], detailsData.roles || []);
+        renderSettings(settingsData.settings || {}, detailsData.channels || [], detailsData.roles || [], detailsData.categories || []);
     } catch (error) {
         showToast("Could not load server settings.");
     }
@@ -215,7 +215,7 @@ async function saveServerSettings(settings) {
     }
 }
 
-function renderSettings(settings, channels, roles) {
+function renderSettings(settings, channels, roles, categories) {
     const moderation = settings.moderation || {};
     const logging = settings.logging || {};
     const welcome = settings.welcome || {};
@@ -223,6 +223,7 @@ function renderSettings(settings, channels, roles) {
     const automod = settings.automod || {};
     let ccList = [...(settings.customCommands || [])];
     let rrList = [...(settings.reactionRoles || [])];
+    const ticket = settings.ticket || {};
 
     if (!content) return;
     pageTitle.textContent = "Settings";
@@ -235,10 +236,10 @@ function renderSettings(settings, channels, roles) {
         return opts;
     };
 
-    const buildRoleOptions = (selectedId) => {
-        let opts = `<option value="">-- Select Role --</option>`;
-        roles.forEach((r) => {
-            opts += `<option value="${r.id}" ${r.id === selectedId ? "selected" : ""}>@${escapeHtml(r.name)}</option>`;
+    const buildCategoryOptions = (selectedId) => {
+        let opts = `<option value="">-- Select Category --</option>`;
+        (categories || []).forEach((c) => {
+            opts += `<option value="${c.id}" ${c.id === selectedId ? "selected" : ""}>${escapeHtml(c.name)}</option>`;
         });
         return opts;
     };
@@ -319,8 +320,8 @@ function renderSettings(settings, channels, roles) {
             </div>
 
             <div class="card">
-                <h3>Logging Channel</h3>
-                <p class="muted">Select the channel for moderation and system logs.</p>
+                <h3>Logging Channels</h3>
+                <p class="muted">Route different events to different channels. Leave empty to disable that category.</p>
                 <br>
                 <div class="switch-row">
                     <span>Logging enabled</span>
@@ -330,12 +331,21 @@ function renderSettings(settings, channels, roles) {
                     </label>
                 </div>
                 <br>
-                <div class="field">
-                    <label for="loggingChannel">Log Channel</label>
-                    <select id="loggingChannel">
-                        ${buildChannelOptions(logging.channelId)}
-                    </select>
-                </div>
+                <div class="field"><label>General / fallback channel</label><select id="logGeneral">${buildChannelOptions((logging.channels && logging.channels.general) || logging.channelId)}</select></div>
+                <br>
+                <div class="field"><label>Server logs (messages, channels)</label><select id="logServer">${buildChannelOptions(logging.channels && logging.channels.server)}</select></div>
+                <br>
+                <div class="field"><label>Mod logs (bans, kicks, timeouts, warns)</label><select id="logMod">${buildChannelOptions(logging.channels && logging.channels.mod)}</select></div>
+                <br>
+                <div class="field"><label>Member logs (join, leave, roles)</label><select id="logMember">${buildChannelOptions(logging.channels && logging.channels.member)}</select></div>
+                <br>
+                <div class="field"><label>Role logs (role create/delete)</label><select id="logRole">${buildChannelOptions(logging.channels && logging.channels.role)}</select></div>
+                <br>
+                <div class="field"><label>Voice logs</label><select id="logVoice">${buildChannelOptions(logging.channels && logging.channels.voice)}</select></div>
+                <br>
+                <div class="field"><label>System logs</label><select id="logSystem">${buildChannelOptions(logging.channels && logging.channels.system)}</select></div>
+                <br>
+                <div class="field"><label>Ticket logs</label><select id="logTicket">${buildChannelOptions(logging.channels && logging.channels.ticket)}</select></div>
             </div>
 
             <div class="card">
@@ -403,6 +413,21 @@ function renderSettings(settings, channels, roles) {
                 <div class="field"><label>Emoji</label><input id="rrEmoji" placeholder="✅"></div>
                 <div class="field"><label>Role</label><select id="rrRole"></select></div>
                 <button class="btn btn-discord-sm" id="rrAddBtn" type="button">Add Reaction Role</button>
+            </div>
+
+            <div class="card">
+                <h3>Ticket System</h3>
+                <p class="muted">Configure the ticket system. Users run <code>/ticket create</code> to open a ticket.</p>
+                <br>
+                <div class="field"><label>Ticket Category</label><select id="ticketCategory">${buildCategoryOptions(ticket.categoryId)}</select></div>
+                <br>
+                <div class="field"><label>Staff Role (pinged on new ticket)</label><select id="ticketStaffRole">${buildRoleOptions(ticket.staffRoleId)}</select></div>
+                <br>
+                <div class="field"><label>Ticket Log Channel</label><select id="ticketLogChannel">${buildChannelOptions(ticket.logChannelId)}</select></div>
+                <br>
+                <div class="field"><label>Welcome Message ({user}, {reason})</label><input id="ticketWelcome" value="${escapeHtml(ticket.welcomeMessage || "Hello {user}, support will be with you shortly. Reason: {reason}")}"></div>
+                <br>
+                <p class="muted">Tickets created: ${ticket.counter || 0}</p>
             </div>
 
             <button class="btn btn-discord-lg" id="saveSettingsBtn">Save Settings</button>
@@ -485,7 +510,24 @@ function renderSettings(settings, channels, roles) {
             },
             logging: {
                 enabled: document.getElementById("loggingEnabled").checked,
-                channelId: document.getElementById("loggingChannel").value
+                channelId: document.getElementById("logGeneral").value,
+                channels: {
+                    general: document.getElementById("logGeneral").value,
+                    server: document.getElementById("logServer").value,
+                    mod: document.getElementById("logMod").value,
+                    member: document.getElementById("logMember").value,
+                    role: document.getElementById("logRole").value,
+                    voice: document.getElementById("logVoice").value,
+                    system: document.getElementById("logSystem").value,
+                    ticket: document.getElementById("logTicket").value
+                }
+            },
+            ticket: {
+                categoryId: document.getElementById("ticketCategory").value,
+                staffRoleId: document.getElementById("ticketStaffRole").value,
+                logChannelId: document.getElementById("ticketLogChannel").value,
+                welcomeMessage: document.getElementById("ticketWelcome").value,
+                counter: ticket.counter || 0
             },
             welcome: {
                 enabled: document.getElementById("welcomeEnabled").checked,
@@ -596,7 +638,7 @@ async function navigateTo(page) {
             <p class="muted">RuleMaster slash commands.</p>
             <br>
             <div class="grid">
-                ${["afk", "announce", "automod", "avatar", "customcommand", "help", "moderation", "poll", "reactionrole", "remind", "roblox", "rules", "serverinfo", "settings", "staff", "stats", "suggest", "userinfo", "welcome"]
+                ${["afk", "announce", "automod", "avatar", "customcommand", "help", "moderation", "poll", "reactionrole", "remind", "roblox", "rules", "serverinfo", "settings", "staff", "stats", "suggest", "ticket", "userinfo", "welcome"]
                     .map((cmd) => `<div class="card"><code>/${cmd}</code><p class="muted">RuleMaster command</p></div>`)
                     .join("")}
             </div>
