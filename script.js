@@ -244,6 +244,7 @@ function renderSettings(settings, channels, roles, categories) {
     let rrList = [...(settings.reactionRoles || [])];
     const ticket = settings.ticket || {};
     let pbList = [...(ticket.buttons || [])];
+    let snippetList = [...((ticket.snippets) || [])];
 
     if (!content) return;
     pageTitle.textContent = "Settings";
@@ -481,6 +482,17 @@ function renderSettings(settings, channels, roles, categories) {
                 <p id="panelStatus" class="muted"></p>
             </div>
 
+            <div class="card">
+                <h3>Ticket Snippets</h3>
+                <p class="muted">Predefined messages staff can send to ticket creators via DM using <code>/ticket snippet &lt;name&gt;</code>.</p>
+                <br>
+                <div id="snippetsList"></div>
+                <br>
+                <div class="field"><label>Name</label><input id="snipName" placeholder="greeting"></div>
+                <div class="field"><label>Content</label><input id="snipContent" placeholder="Hello! How can we help?"></div>
+                <button class="btn btn-discord-sm" id="snipAddBtn" type="button">Add Snippet</button>
+            </div>
+
             <button class="btn btn-discord-lg" id="saveSettingsBtn">Save Settings</button>
         </div>
     `;
@@ -621,6 +633,35 @@ function renderSettings(settings, channels, roles, categories) {
     const _origSave = document.getElementById("saveSettingsBtn");
     // (buttons are saved via ticket.buttons in newSettings below)
 
+    function renderSnipList() {
+        const el = document.getElementById("snippetsList");
+        if (!el) return;
+        if (snippetList.length === 0) { el.innerHTML = `<p class="muted">None</p>`; return; }
+        el.innerHTML = snippetList.map((s, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);"><div><code>${escapeHtml(s.name)}</code> → ${escapeHtml(s.content)}</div><button class="btn btn-ghost" data-snip-remove="${i}" type="button">Remove</button></div>`).join("");
+        el.querySelectorAll("[data-snip-remove]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const idx = parseInt(btn.getAttribute("data-snip-remove"), 10);
+                snippetList.splice(idx, 1);
+                renderSnipList();
+            });
+        });
+    }
+    renderSnipList();
+
+    const snipAddBtn = document.getElementById("snipAddBtn");
+    if (snipAddBtn) {
+        snipAddBtn.addEventListener("click", () => {
+            const name = document.getElementById("snipName").value.trim();
+            const content = document.getElementById("snipContent").value.trim();
+            if (!name || !content) { showToast("Name and content required."); return; }
+            snippetList = snippetList.filter((s) => s.name.toLowerCase() !== name.toLowerCase());
+            snippetList.push({ name, content });
+            document.getElementById("snipName").value = "";
+            document.getElementById("snipContent").value = "";
+            renderSnipList();
+        });
+    }
+
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
         const newSettings = {
             moderation: {
@@ -651,7 +692,8 @@ function renderSettings(settings, channels, roles, categories) {
                 counter: ticket.counter || 0,
                 panelChannelId: document.getElementById("panelChannel").value,
                 panelMessage: document.getElementById("panelMessage").value.trim(),
-                buttons: pbList
+                buttons: pbList,
+                snippets: snippetList
             },
             welcome: {
                 enabled: document.getElementById("welcomeEnabled").checked,
