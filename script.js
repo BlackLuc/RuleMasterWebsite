@@ -243,6 +243,7 @@ function renderSettings(settings, channels, roles, categories) {
     let ccList = [...(settings.customCommands || [])];
     let rrList = [...(settings.reactionRoles || [])];
     const ticket = settings.ticket || {};
+    let pbList = [...(ticket.buttons || [])];
 
     if (!content) return;
     pageTitle.textContent = "Settings";
@@ -457,6 +458,29 @@ function renderSettings(settings, channels, roles, categories) {
                 <p class="muted">Tickets created: ${ticket.counter || 0}</p>
             </div>
 
+            <div class="card">
+                <h3>Ticket Panel (Button Message)</h3>
+                <p class="muted">Compose a panel message with buttons. Click "Send Panel" to post it to a channel. Each button creates a ticket.</p>
+                <br>
+                <div class="field"><label>Panel Channel</label><select id="panelChannel">${buildChannelOptions(ticket.panelChannelId)}</select></div>
+                <br>
+                <div class="field"><label>Panel Message</label><textarea id="panelMessage" rows="3" placeholder="Click a button below to create a ticket.">${escapeHtml(ticket.panelMessage || "")}</textarea></div>
+                <br>
+                <div id="panelButtonsList"></div>
+                <br>
+                <div class="field"><label>Button Label</label><input id="pbLabel" placeholder="Support"></div>
+                <div class="field"><label>Emoji (optional)</label><input id="pbEmoji" placeholder="🎫"></div>
+                <div class="field"><label>Style</label><select id="pbStyle"><option value="primary">Primary (blue)</option><option value="secondary">Secondary (grey)</option><option value="success">Success (green)</option><option value="danger">Danger (red)</option></select></div>
+                <div class="field"><label>Category (where ticket is created)</label><select id="pbCategory">${buildCategoryOptions("")}</select></div>
+                <div class="field"><label>Staff Roles (pinged)</label><select id="pbRoles" multiple size="4">${roles.map((r) => `<option value="${r.id}">@${escapeHtml(r.name)}</option>`).join("")}</select></div>
+                <div class="field"><label>Ticket Welcome Message ({user})</label><input id="pbWelcome" placeholder="Hello {user}, support will be with you shortly."></div>
+                <div class="field"><label>Ticket Channel Name ({number})</label><input id="pbName" placeholder="ticket-{number}"></div>
+                <br>
+                <button class="btn btn-discord-sm" id="pbAddBtn" type="button">Add Button</button>
+                <button class="btn btn-discord-lg" id="sendPanelBtn" type="button">Send Panel</button>
+                <p id="panelStatus" class="muted"></p>
+            </div>
+
             <button class="btn btn-discord-lg" id="saveSettingsBtn">Save Settings</button>
         </div>
     `;
@@ -527,6 +551,76 @@ function renderSettings(settings, channels, roles, categories) {
         });
     }
 
+    function renderPbList() {
+        const el = document.getElementById("panelButtonsList");
+        if (!el) return;
+        if (pbList.length === 0) { el.innerHTML = `<p class="muted">No buttons yet.</p>`; return; }
+        el.innerHTML = pbList.map((b, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);"><div><strong>${escapeHtml(b.label)}</strong> ${b.emoji ? escapeHtml(b.emoji) : ""} <span class="muted">(${b.style})</span></div><button class="btn btn-ghost" data-pb-remove="${i}" type="button">Remove</button></div>`).join("");
+        el.querySelectorAll("[data-pb-remove]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const idx = parseInt(btn.getAttribute("data-pb-remove"), 10);
+                pbList.splice(idx, 1);
+                renderPbList();
+            });
+        });
+    }
+    renderPbList();
+
+    const pbAddBtn = document.getElementById("pbAddBtn");
+    if (pbAddBtn) {
+        pbAddBtn.addEventListener("click", () => {
+            const label = document.getElementById("pbLabel").value.trim();
+            const emoji = document.getElementById("pbEmoji").value.trim();
+            const style = document.getElementById("pbStyle").value;
+            const categoryId = document.getElementById("pbCategory").value;
+            const welcome = document.getElementById("pbWelcome").value.trim();
+            const name = document.getElementById("pbName").value.trim() || "ticket-{number}";
+            const roleSel = document.getElementById("pbRoles");
+            const staffRoleIds = Array.from(roleSel.selectedOptions).map((o) => o.value).filter(Boolean);
+            if (!label) { showToast("Button label required."); return; }
+            if (!categoryId) { showToast("Select a category."); return; }
+            const id = "btn_" + Date.now();
+            pbList.push({ id, label, emoji, style, categoryId, staffRoleIds, welcomeMessage: welcome, ticketName: name });
+            document.getElementById("pbLabel").value = "";
+            document.getElementById("pbEmoji").value = "";
+            document.getElementById("pbWelcome").value = "";
+            document.getElementById("pbName").value = "";
+            renderPbList();
+        });
+    }
+
+    const sendPanelBtn = document.getElementById("sendPanelBtn");
+    if (sendPanelBtn) {
+        sendPanelBtn.addEventListener("click", async () => {
+            const channelId = document.getElementById("panelChannel").value;
+            const message = document.getElementById("panelMessage").value.trim();
+            if (!channelId) { showToast("Select a panel channel."); return; }
+            if (pbList.length === 0) { showToast("Add at least one button."); return; }
+            const statusEl = document.getElementById("panelStatus");
+            if (statusEl) statusEl.textContent = "Sending...";
+            try {
+                const result = await apiFetch(`/api/tickets/panel`, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        guildId: selectedServer.id,
+                        channelId,
+                        message,
+                        buttons: pbList
+                    })
+                });
+                if (statusEl) statusEl.textContent = "Panel sent! Message ID: " + result.messageId;
+                showToast("Panel sent successfully.");
+            } catch (err) {
+                if (statusEl) statusEl.textContent = "Failed: " + (err.message || err);
+                showToast("Failed to send panel: " + (err.message || err));
+            }
+        });
+    }
+
+    // Update ticket config in save handler: include buttons
+    const _origSave = document.getElementById("saveSettingsBtn");
+    // (buttons are saved via ticket.buttons in newSettings below)
+
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
         const newSettings = {
             moderation: {
@@ -554,7 +648,10 @@ function renderSettings(settings, channels, roles, categories) {
                 staffRoleId: document.getElementById("ticketStaffRole").value,
                 logChannelId: document.getElementById("ticketLogChannel").value,
                 welcomeMessage: document.getElementById("ticketWelcome").value,
-                counter: ticket.counter || 0
+                counter: ticket.counter || 0,
+                panelChannelId: document.getElementById("panelChannel").value,
+                panelMessage: document.getElementById("panelMessage").value.trim(),
+                buttons: pbList
             },
             welcome: {
                 enabled: document.getElementById("welcomeEnabled").checked,
