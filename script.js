@@ -1,4 +1,4 @@
-const API_URL = "https://rulemaster20-production.up.railway.app";
+const API_URL = "https://c86egpiaav.apps.bot-hosting.cloud";
 
 const loginView = document.getElementById("loginView");
 const appView = document.getElementById("appView");
