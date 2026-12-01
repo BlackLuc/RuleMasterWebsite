@@ -221,6 +221,8 @@ function renderSettings(settings, channels, roles) {
     const welcome = settings.welcome || {};
     const permissions = settings.permissions || {};
     const automod = settings.automod || {};
+    let ccList = [...(settings.customCommands || [])];
+    let rrList = [...(settings.reactionRoles || [])];
 
     if (!content) return;
     pageTitle.textContent = "Settings";
@@ -382,21 +384,96 @@ function renderSettings(settings, channels, roles) {
 
             <div class="card">
                 <h3>Custom Commands</h3>
-                <p class="muted">Manage via <code>/customcommand</code> in Discord. Current list:</p>
+                <p class="muted">Create trigger words that make the bot reply. Manage here or via <code>/customcommand</code>.</p>
                 <br>
-                <div id="customCommandsList" class="muted">${(settings.customCommands || []).length ? (settings.customCommands || []).map((c) => `<div><code>${escapeHtml(c.trigger)}</code> → ${escapeHtml(c.response)}</div>`).join("") : "None"}</div>
+                <div id="customCommandsList"></div>
+                <br>
+                <div class="field"><label>Trigger</label><input id="ccTrigger" placeholder="hello"></div>
+                <div class="field"><label>Response (use {user}, {server})</label><input id="ccResponse" placeholder="Hi {user}!"></div>
+                <button class="btn btn-discord-sm" id="ccAddBtn" type="button">Add Custom Command</button>
             </div>
 
             <div class="card">
                 <h3>Reaction Roles</h3>
-                <p class="muted">Manage via <code>/reactionrole</code> in Discord. Current bindings:</p>
+                <p class="muted">Bind an emoji on a message to a role. Manage here or via <code>/reactionrole</code>.</p>
                 <br>
-                <div id="reactionRolesList" class="muted">${(settings.reactionRoles || []).length ? (settings.reactionRoles || []).map((r) => `<div>${escapeHtml(r.emoji)} on ${r.messageId} → <@&${r.roleId}></div>`).join("") : "None"}</div>
+                <div id="reactionRolesList"></div>
+                <br>
+                <div class="field"><label>Message ID</label><input id="rrMessageId" placeholder="123456789"></div>
+                <div class="field"><label>Emoji</label><input id="rrEmoji" placeholder="✅"></div>
+                <div class="field"><label>Role</label><select id="rrRole"></select></div>
+                <button class="btn btn-discord-sm" id="rrAddBtn" type="button">Add Reaction Role</button>
             </div>
 
             <button class="btn btn-discord-lg" id="saveSettingsBtn">Save Settings</button>
         </div>
     `;
+
+    // Populate role dropdown for reaction roles
+    const rrRoleSel = document.getElementById("rrRole");
+    if (rrRoleSel) {
+        rrRoleSel.innerHTML = `<option value="">-- Select Role --</option>` + roles.map((r) => `<option value="${r.id}">@${escapeHtml(r.name)}</option>`).join("");
+    }
+
+    function renderCcList() {
+        const el = document.getElementById("customCommandsList");
+        if (!el) return;
+        if (ccList.length === 0) { el.innerHTML = `<p class="muted">None</p>`; return; }
+        el.innerHTML = ccList.map((c, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);"><div><code>${escapeHtml(c.trigger)}</code> → ${escapeHtml(c.response)}</div><button class="btn btn-ghost" data-cc-remove="${i}" type="button">Remove</button></div>`).join("");
+        el.querySelectorAll("[data-cc-remove]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const idx = parseInt(btn.getAttribute("data-cc-remove"), 10);
+                ccList.splice(idx, 1);
+                renderCcList();
+            });
+        });
+    }
+
+    function renderRrList() {
+        const el = document.getElementById("reactionRolesList");
+        if (!el) return;
+        if (rrList.length === 0) { el.innerHTML = `<p class="muted">None</p>`; return; }
+        el.innerHTML = rrList.map((r, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);"><div>${escapeHtml(r.emoji)} on ${r.messageId} → role ${r.roleId}</div><button class="btn btn-ghost" data-rr-remove="${i}" type="button">Remove</button></div>`).join("");
+        el.querySelectorAll("[data-rr-remove]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const idx = parseInt(btn.getAttribute("data-rr-remove"), 10);
+                rrList.splice(idx, 1);
+                renderRrList();
+            });
+        });
+    }
+
+    renderCcList();
+    renderRrList();
+
+    const ccAddBtn = document.getElementById("ccAddBtn");
+    if (ccAddBtn) {
+        ccAddBtn.addEventListener("click", () => {
+            const trigger = document.getElementById("ccTrigger").value.trim();
+            const response = document.getElementById("ccResponse").value.trim();
+            if (!trigger || !response) { showToast("Trigger and response required."); return; }
+            ccList = ccList.filter((c) => c.trigger.toLowerCase() !== trigger.toLowerCase());
+            ccList.push({ trigger, response });
+            document.getElementById("ccTrigger").value = "";
+            document.getElementById("ccResponse").value = "";
+            renderCcList();
+        });
+    }
+
+    const rrAddBtn = document.getElementById("rrAddBtn");
+    if (rrAddBtn) {
+        rrAddBtn.addEventListener("click", () => {
+            const messageId = document.getElementById("rrMessageId").value.trim();
+            const emoji = document.getElementById("rrEmoji").value.trim();
+            const roleId = document.getElementById("rrRole").value;
+            if (!messageId || !emoji || !roleId) { showToast("All fields required."); return; }
+            rrList = rrList.filter((r) => !(r.messageId === messageId && r.emoji === emoji));
+            rrList.push({ messageId, emoji, roleId });
+            document.getElementById("rrMessageId").value = "";
+            document.getElementById("rrEmoji").value = "";
+            renderRrList();
+        });
+    }
 
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
         const newSettings = {
@@ -428,8 +505,8 @@ function renderSettings(settings, channels, roles) {
                 maxMentions: parseInt(document.getElementById("automodMentions").value, 10) || 5,
                 timeoutSeconds: parseInt(document.getElementById("automodTimeout").value, 10) || 0
             },
-            reactionRoles: settings.reactionRoles || [],
-            customCommands: settings.customCommands || []
+            reactionRoles: rrList,
+            customCommands: ccList
         };
 
         await saveServerSettings(newSettings);
