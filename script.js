@@ -41,11 +41,15 @@ async function apiFetch(endpoint, options = {}) {
 
     if (!response.ok) {
         let message = "Request failed.";
+        let data = null;
         try {
-            const data = await response.json();
+            data = await response.json();
             if (data.message) message = data.message;
         } catch {}
-        throw new Error(message);
+        const err = new Error(message);
+        err.status = response.status;
+        err.data = data;
+        throw err;
     }
 
     return response.json();
@@ -169,7 +173,7 @@ function renderServers() {
                 <img src="${icon}" alt="" class="server-icon">
                 <div>
                     <h3>${escapeHtml(server.name)}</h3>
-                    <code>${server.owner ? "Owner" : "Manage Server"}</code>
+                    <code>${server.owner ? "Owner" : "Manage Server"}${server.botInServer ? "" : " · Bot not in server"}</code>
                 </div>
             </div>
         `;
@@ -182,6 +186,18 @@ function renderServers() {
 function selectServer(server) {
     selectedServer = server;
     renderServers();
+    if (!server.botInServer) {
+        pageTitle.textContent = "Settings";
+        content.innerHTML = `
+            <div class="card">
+                <h2>Bot not in this server</h2>
+                <p class="muted">The bot is not in <strong>${escapeHtml(server.name)}</strong>. Invite it first, then you can manage settings.</p>
+                <br>
+                <a class="btn btn-discord-lg" href="https://discord.com/oauth2/authorize?client_id=1554166316628320306&permissions=8&scope=bot%20applications.commands" target="_blank" rel="noopener">Invite Bot to ${escapeHtml(server.name)}</a>
+            </div>
+        `;
+        return;
+    }
     loadServerSettings(server.id);
 }
 
@@ -192,8 +208,8 @@ async function loadServerSettings(guildId) {
         try {
             detailsData = await apiFetch(`/api/servers/${guildId}/details`);
         } catch (err) {
-            const extra = err.message ? ` (${err.message})` : "";
-            showToast("Bot is not in this server or missing permissions" + extra + ". Invite the bot first.");
+            const extra = err.data ? ` (channels=${err.data.channelsStatus || "?"}, roles=${err.data.rolesStatus || "?"})` : (err.message ? ` (${err.message})` : "");
+            showToast("Bot is not in this server or missing permissions" + extra + ". Invite the bot to this server first.");
         }
         renderSettings(settingsData.settings || {}, detailsData.channels || [], detailsData.roles || [], detailsData.categories || []);
     } catch (error) {
@@ -623,7 +639,7 @@ async function navigateTo(page) {
                 </div>
                 <div class="card stat">
                     <small>Commands</small>
-                    <strong>19</strong>
+                    <strong>21</strong>
                 </div>
                 <div class="card stat">
                     <small>Status</small>
