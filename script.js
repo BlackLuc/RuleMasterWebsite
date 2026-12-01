@@ -445,7 +445,7 @@ function renderSettings(settings, channels, roles, categories) {
 
             <div class="card">
                 <h3>Ticket System</h3>
-                <p class="muted">Configure the ticket system. Users run <code>/ticket create</code> to open a ticket.</p>
+                <p class="muted">Configure the ticket system. Users run <code>/ticket create</code> or click a panel button to open a ticket. Button clicks send a DM confirmation first.</p>
                 <br>
                 <div class="field"><label>Ticket Category</label><select id="ticketCategory">${buildCategoryOptions(ticket.categoryId)}</select></div>
                 <br>
