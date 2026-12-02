@@ -507,7 +507,7 @@ function renderSettings(settings, channels, roles, categories) {
         const el = document.getElementById("customCommandsList");
         if (!el) return;
         if (ccList.length === 0) { el.innerHTML = `<p class="muted">None</p>`; return; }
-        el.innerHTML = ccList.map((c, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);"><div><code>${escapeHtml(c.trigger)}</code> → ${escapeHtml(c.response)}</div><button class="btn btn-ghost" data-cc-remove="${i}" type="button">Remove</button></div>`).join("");
+        el.innerHTML = ccList.map((c, i) => `<div class="collection-row"><div><code>${escapeHtml(c.trigger)}</code> → ${escapeHtml(c.response)}</div><button class="btn btn-ghost" data-cc-remove="${i}" type="button">Remove</button></div>`).join("");
         el.querySelectorAll("[data-cc-remove]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const idx = parseInt(btn.getAttribute("data-cc-remove"), 10);
@@ -521,7 +521,7 @@ function renderSettings(settings, channels, roles, categories) {
         const el = document.getElementById("reactionRolesList");
         if (!el) return;
         if (rrList.length === 0) { el.innerHTML = `<p class="muted">None</p>`; return; }
-        el.innerHTML = rrList.map((r, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);"><div>${escapeHtml(r.emoji)} on ${r.messageId} → role ${r.roleId}</div><button class="btn btn-ghost" data-rr-remove="${i}" type="button">Remove</button></div>`).join("");
+        el.innerHTML = rrList.map((r, i) => `<div class="collection-row"><div>${escapeHtml(r.emoji)} on ${r.messageId} → role ${r.roleId}</div><button class="btn btn-ghost" data-rr-remove="${i}" type="button">Remove</button></div>`).join("");
         el.querySelectorAll("[data-rr-remove]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const idx = parseInt(btn.getAttribute("data-rr-remove"), 10);
@@ -567,7 +567,7 @@ function renderSettings(settings, channels, roles, categories) {
         const el = document.getElementById("panelButtonsList");
         if (!el) return;
         if (pbList.length === 0) { el.innerHTML = `<p class="muted">No buttons yet.</p>`; return; }
-        el.innerHTML = pbList.map((b, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);"><div><strong>${escapeHtml(b.label)}</strong> ${b.emoji ? escapeHtml(b.emoji) : ""} <span class="muted">(${b.style})</span></div><button class="btn btn-ghost" data-pb-remove="${i}" type="button">Remove</button></div>`).join("");
+        el.innerHTML = pbList.map((b, i) => `<div class="collection-row"><div><strong>${escapeHtml(b.label)}</strong> ${b.emoji ? escapeHtml(b.emoji) : ""} <span class="muted">(${b.style})</span></div><button class="btn btn-ghost" data-pb-remove="${i}" type="button">Remove</button></div>`).join("");
         el.querySelectorAll("[data-pb-remove]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const idx = parseInt(btn.getAttribute("data-pb-remove"), 10);
@@ -637,7 +637,7 @@ function renderSettings(settings, channels, roles, categories) {
         const el = document.getElementById("snippetsList");
         if (!el) return;
         if (snippetList.length === 0) { el.innerHTML = `<p class="muted">None</p>`; return; }
-        el.innerHTML = snippetList.map((s, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);"><div><code>${escapeHtml(s.name)}</code> → ${escapeHtml(s.content)}</div><button class="btn btn-ghost" data-snip-remove="${i}" type="button">Remove</button></div>`).join("");
+        el.innerHTML = snippetList.map((s, i) => `<div class="collection-row"><div><code>${escapeHtml(s.name)}</code> → ${escapeHtml(s.content)}</div><button class="btn btn-ghost" data-snip-remove="${i}" type="button">Remove</button></div>`).join("");
         el.querySelectorAll("[data-snip-remove]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const idx = parseInt(btn.getAttribute("data-snip-remove"), 10);
@@ -730,11 +730,14 @@ function escapeHtml(value) {
         .replaceAll("'", "&#039;");
 }
 
+const commandDescriptions = {"afk": "Set your away status", "announce": "Send community announcements", "automod": "Configure automated protection", "avatar": "View a member\u2019s avatar", "customcommand": "Create custom responses", "help": "Browse every bot command", "moderation": "Manage bans, timeouts and warnings", "poll": "Let your community vote", "reactionrole": "Assign roles with emoji", "remind": "Set a personal reminder", "roblox": "Look up Roblox users and games", "rules": "Create and manage server rules", "serverinfo": "Inspect server information", "settings": "Manage command permissions", "staff": "Manage your staff team", "stats": "See server statistics", "suggest": "Collect community suggestions", "ticket": "Manage support conversations", "userinfo": "View member details", "welcome": "Configure welcomes and auto-roles"};
+
 function setupNavigation() {
     const navItems = document.querySelectorAll("[data-page]");
     navItems.forEach((item) => {
         item.addEventListener("click", async () => {
             await navigateTo(item.dataset.page);
+            document.getElementById("sidebar")?.classList.remove("open");
         });
     });
 }
@@ -776,7 +779,7 @@ async function navigateTo(page) {
     if (page === "dashboard") {
         pageTitle.textContent = "Dashboard";
         content.innerHTML = `
-            <h2>Welcome to RuleMaster</h2>
+            <p class="eyebrow">COMMAND CENTER</p><h2>Welcome back.</h2>
             <p class="muted">Manage your Discord servers from one place.</p>
             <br>
             <div class="stats">
@@ -790,7 +793,7 @@ async function navigateTo(page) {
                 </div>
                 <div class="card stat">
                     <small>Status</small>
-                    <strong>Online</strong>
+                    <strong class="status-online"><span class="status-dot"></span> Online</strong>
                 </div>
             </div>
         `;
@@ -805,7 +808,7 @@ async function navigateTo(page) {
             <br>
             <div class="grid">
                 ${["afk", "announce", "automod", "avatar", "customcommand", "help", "moderation", "poll", "reactionrole", "remind", "roblox", "rules", "serverinfo", "settings", "staff", "stats", "suggest", "ticket", "userinfo", "welcome"]
-                    .map((cmd) => `<div class="card"><code>/${cmd}</code><p class="muted">RuleMaster command</p></div>`)
+                    .map((cmd) => `<div class="card command-card"><span class="command-mark" aria-hidden="true">⌘</span><code>/${cmd}</code><p class="muted">${commandDescriptions[cmd] || "RuleMaster command"}</p></div>`)
                     .join("")}
             </div>
         `;
