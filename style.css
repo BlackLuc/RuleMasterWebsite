@@ -10,3 +10,17 @@
 @media(max-width:760px){.nav-links{display:none}.nav-container{padding:16px 20px}.nav-logo{font-size:16px}.nav-actions .btn{font-size:12px;padding:10px 12px}.nav-actions svg{display:none}.hero{min-height:660px;max-height:none}.hero-scene{height:280px;top:auto;bottom:0;object-fit:cover;object-position:70% center}.hero-container{padding:32px 24px 260px}.hero-content{max-width:100%}.hero-tagline{font-size:46px}.hero-title{font-size:23px}.hero-subtitle{font-size:15px;max-width:460px;margin:20px 0 22px}.hero-graphic{left:24px;right:auto;bottom:18px}.hero-cta .btn{font-size:13px;padding:12px 18px;min-height:48px}.proof-container{flex-direction:column;text-align:center;padding:26px 20px;gap:20px}.proof-container h2{max-width:none;font-size:13px}.proof-stats{width:100%;justify-content:space-evenly;gap:12px}.stat-item strong{font-size:26px}.features-section{padding:48px 24px}.section-heading h2{font-size:27px}.section-label{display:none}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-card{padding:22px}.feature-card h3{font-size:18px}.landing-footer{flex-wrap:wrap;margin:0 24px}.landing-footer>span{display:none}.sidebar{position:fixed;transform:translateX(-100%);transition:transform .2s;width:250px;z-index:30;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.brand{font-size:17px}.menu-btn{display:grid}.content{padding:24px}.topbar{padding:16px 20px}.topbar .btn{font-size:12px;padding:10px 12px}.stats{gap:10px}.stat{padding:18px}.stat strong{font-size:28px}.stat .status-online{font-size:21px}}
 @media(max-width:460px){.feature-grid{grid-template-columns:1fr}.hero-tagline{font-size:36px}.hero-cta{gap:8px}.hero-cta .btn{padding:12px 14px}.hero-cta svg{width:18px}.hero-subtitle{font-size:14px}.nav-logo{font-size:14px;gap:8px}.logo-icon{width:32px;height:32px;font-size:21px}.nav-actions .btn{font-size:11px;padding:10px}.form>.card{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stat{display:flex;align-items:center;justify-content:space-between}.stat strong{margin:0}.content>h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Unsaved changes UI */
+.save-bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.unsaved-indicator { color: #f4bf58; font-size: 13px; font-weight: 600; }
+#saveSettingsBtn.unsaved { box-shadow: 0 0 0 2px rgba(244,191,88,.35); }
+
+.unsaved-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; }
+.unsaved-modal.hidden { display: none; }
+.unsaved-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+.unsaved-modal-card { position: relative; width: min(92vw, 460px); background: #18181c; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.unsaved-modal-card h3 { margin: 0 0 8px; font-size: 20px; color: #fff; }
+.unsaved-modal-card p { margin: 0 0 20px; color: #b5bac1; line-height: 1.5; }
+.unsaved-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.unsaved-modal-actions .btn { min-width: 110px; }

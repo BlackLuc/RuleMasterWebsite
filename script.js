@@ -18,6 +18,79 @@ const menuBtn = document.getElementById("menuBtn");
 let currentUser = null;
 let currentServers = [];
 let selectedServer = null;
+let isDirty = false;
+let suppressDirty = false;
+
+function setDirty(val) {
+    isDirty = !!val;
+    const btn = document.getElementById("saveSettingsBtn");
+    if (btn) btn.classList.toggle("unsaved", isDirty);
+    const indicator = document.getElementById("unsavedIndicator");
+    if (indicator) indicator.style.display = isDirty ? "inline-flex" : "none";
+}
+
+function markDirty() {
+    if (suppressDirty) return;
+    if (!isDirty) setDirty(true);
+}
+
+function clearDirty() { setDirty(false); }
+
+function ensureUnsavedModal() {
+    let modal = document.getElementById("unsavedModal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "unsavedModal";
+    modal.className = "unsaved-modal hidden";
+    modal.innerHTML = `
+        <div class="unsaved-modal-backdrop"></div>
+        <div class="unsaved-modal-card" role="dialog" aria-modal="true" aria-labelledby="unsavedModalTitle">
+            <h3 id="unsavedModalTitle">Unsaved changes</h3>
+            <p>Do you really want to close it without saving?</p>
+            <div class="unsaved-modal-actions">
+                <button class="btn btn-ghost" id="unsavedContinueBtn" type="button">Continue</button>
+                <button class="btn btn-discord-sm" id="unsavedCloseBtn" type="button">Close</button>
+            </div>
+        </div>`;
+    document.body.appendChild(modal);
+    return modal;
+}
+
+function confirmDiscardChanges() {
+    if (!isDirty) return Promise.resolve(true);
+    const modal = ensureUnsavedModal();
+    modal.classList.remove("hidden");
+    return new Promise((resolve) => {
+        const continueBtn = document.getElementById("unsavedContinueBtn");
+        const closeBtn = document.getElementById("unsavedCloseBtn");
+        const backdrop = modal.querySelector(".unsaved-modal-backdrop");
+        const cleanup = (result) => {
+            modal.classList.add("hidden");
+            continueBtn.removeEventListener("click", onContinue);
+            closeBtn.removeEventListener("click", onClose);
+            backdrop.removeEventListener("click", onContinue);
+            resolve(result);
+        };
+        const onContinue = () => cleanup(true); // continue = discard changes / proceed
+        const onClose = () => cleanup(false);    // close = stay on page
+        continueBtn.addEventListener("click", onContinue);
+        closeBtn.addEventListener("click", onClose);
+        backdrop.addEventListener("click", onContinue);
+    });
+}
+
+window.addEventListener("beforeunload", (e) => {
+    if (!isDirty) return;
+    e.preventDefault();
+    e.returnValue = "";
+});
+
+document.addEventListener("input", (e) => {
+    if (e.target && e.target.closest && e.target.closest("#content")) markDirty();
+});
+document.addEventListener("change", (e) => {
+    if (e.target && e.target.closest && e.target.closest("#content")) markDirty();
+});
 
 function showToast(message) {
     if (!toast) return;
@@ -121,6 +194,11 @@ function login() {
 }
 
 async function logout() {
+    if (isDirty) {
+        const ok = await confirmDiscardChanges();
+        if (!ok) return;
+        clearDirty();
+    }
     try {
         await apiFetch("/auth/logout", { method: "POST" });
     } catch {}
@@ -183,7 +261,12 @@ function renderServers() {
     });
 }
 
-function selectServer(server) {
+async function selectServer(server) {
+    if (isDirty) {
+        const ok = await confirmDiscardChanges();
+        if (!ok) return;
+        clearDirty();
+    }
     selectedServer = server;
     renderServers();
     if (!server.botInServer) {
@@ -228,13 +311,15 @@ async function saveServerSettings(settings) {
             method: "PUT",
             body: JSON.stringify(settings)
         });
+        clearDirty();
         showToast("Settings saved successfully!");
     } catch (error) {
-        showToast("Could not save settings.");
+        showToast("Could not save settings: " + (error.message || "Unknown error"));
     }
 }
 
 function renderSettings(settings, channels, roles, categories) {
+    suppressDirty = true;
     const moderation = settings.moderation || {};
     const logging = settings.logging || {};
     const welcome = settings.welcome || {};
@@ -493,7 +578,10 @@ function renderSettings(settings, channels, roles, categories) {
                 <button class="btn btn-discord-sm" id="snipAddBtn" type="button">Add Snippet</button>
             </div>
 
-            <button class="btn btn-discord-lg" id="saveSettingsBtn">Save Settings</button>
+            <div class="save-bar">
+                <button class="btn btn-discord-lg" id="saveSettingsBtn">Save Settings</button>
+                <span id="unsavedIndicator" class="unsaved-indicator" style="display:none;">Unsaved changes</span>
+            </div>
         </div>
     `;
 
@@ -515,6 +603,7 @@ function renderSettings(settings, channels, roles, categories) {
                 renderCcList();
             });
         });
+        markDirty();
     }
 
     function renderRrList() {
@@ -529,6 +618,7 @@ function renderSettings(settings, channels, roles, categories) {
                 renderRrList();
             });
         });
+        markDirty();
     }
 
     renderCcList();
@@ -575,6 +665,7 @@ function renderSettings(settings, channels, roles, categories) {
                 renderPbList();
             });
         });
+        markDirty();
     }
     renderPbList();
 
@@ -645,6 +736,7 @@ function renderSettings(settings, channels, roles, categories) {
                 renderSnipList();
             });
         });
+        markDirty();
     }
     renderSnipList();
 
@@ -719,6 +811,9 @@ function renderSettings(settings, channels, roles, categories) {
 
         await saveServerSettings(newSettings);
     });
+
+    suppressDirty = false;
+    clearDirty();
 }
 
 function escapeHtml(value) {
@@ -744,6 +839,11 @@ function setupNavigation() {
 
 async function navigateTo(page) {
     if (!content) return;
+    if (isDirty) {
+        const ok = await confirmDiscardChanges();
+        if (!ok) return;
+        clearDirty();
+    }
 
     document.querySelectorAll("[data-page]").forEach((item) => {
         item.classList.toggle("active", item.dataset.page === page);
