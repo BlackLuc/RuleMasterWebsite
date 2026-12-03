@@ -20,6 +20,9 @@ let currentServers = [];
 let selectedServer = null;
 let isDirty = false;
 let suppressDirty = false;
+let aiCurrentPlan = null;
+let aiConversation = [];
+let aiUiLanguage = (navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en";
 
 function setDirty(val) {
     isDirty = !!val;
@@ -86,10 +89,10 @@ window.addEventListener("beforeunload", (e) => {
 });
 
 document.addEventListener("input", (e) => {
-    if (e.target && e.target.closest && e.target.closest("#content")) markDirty();
+    if (e.target && e.target.closest && e.target.closest("#content") && !e.target.closest("#aiBuilderRoot")) markDirty();
 });
 document.addEventListener("change", (e) => {
-    if (e.target && e.target.closest && e.target.closest("#content")) markDirty();
+    if (e.target && e.target.closest && e.target.closest("#content") && !e.target.closest("#aiBuilderRoot")) markDirty();
 });
 
 function showToast(message) {
@@ -266,6 +269,10 @@ async function selectServer(server) {
         const ok = await confirmDiscardChanges();
         if (!ok) return;
         clearDirty();
+    }
+    if (selectedServer && selectedServer.id !== server.id) {
+        aiCurrentPlan = null;
+        aiConversation = [];
     }
     selectedServer = server;
     renderServers();
@@ -858,6 +865,11 @@ async function navigateTo(page) {
             <div id="serverList" class="grid"></div>
         `;
         renderServers();
+        return;
+    }
+
+    if (page === "ai-builder") {
+        renderAiBuilder();
         return;
     }
 
