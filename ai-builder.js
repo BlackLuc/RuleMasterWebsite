@@ -38,9 +38,26 @@ const aiBuilderCopy = {
         warnings: "Warnungen",
         detailedPlan: "Vollständigen Plan anzeigen",
         confirm: "Plan bestätigen und erstellen",
+        conflicts: "Vorhandene Elemente",
+        conflictIntro: "Wähle für jeden Namenskonflikt ausdrücklich eine Aktion. Nicht aufgeführte Inhalte bleiben unverändert.",
+        chooseAction: "Aktion auswählen",
+        keepExisting: "Behalten (unverändert)",
+        editExisting: "Bearbeiten (Inhalt bleibt erhalten)",
+        deleteAndReplace: "Löschen und neu erstellen",
+        incompatibleConflict: "Der vorhandene Elementtyp passt nicht zum Plan. Bearbeiten oder Behalten ist nicht verfügbar.",
+        chooseAllActions: "Bitte wähle für jeden aufgeführten Konflikt eine Aktion.",
+        destructiveConfirm: "Du hast Löschen und neu erstellen gewählt. Kanäle können ihre Nachrichten verlieren, Rollen ihre Zuweisungen und Kategorien können ihre Zuordnungen verlieren. Fortfahren?",
         cancel: "Plan verwerfen",
         cancelConfirm: "Diesen Plan wirklich verwerfen?",
-        created: (counts) => `Server erstellt: ${counts.roles.length} Rollen, ${counts.categories.length} Kategorien und ${counts.channels.length} Kanäle.`,
+        created: (result) => {
+            const count = (items) => Object.values(items || {}).reduce((total, names) => total + names.length, 0);
+            const details = [];
+            if (count(result.updated)) details.push(`${count(result.updated)} bearbeitet`);
+            if (count(result.deleted)) details.push(`${count(result.deleted)} gelöscht`);
+            if (count(result.kept)) details.push(`${count(result.kept)} beibehalten`);
+            const created = result.created || {};
+            return `Servererstellung abgeschlossen: ${created.roles?.length || 0} Rollen, ${created.categories?.length || 0} Kategorien und ${created.channels?.length || 0} Kanäle erstellt${details.length ? `; ${details.join("; ")}` : ""}.`;
+        },
         cancelled: "Plan verworfen. Es wurde nichts erstellt.",
         selectServer: "Server auswählen",
         selected: "Server",
@@ -85,9 +102,26 @@ const aiBuilderCopy = {
         warnings: "Warnings",
         detailedPlan: "Show full plan",
         confirm: "Confirm and create",
+        conflicts: "Existing items",
+        conflictIntro: "Choose an action for each name conflict. Items not listed here will remain unchanged.",
+        chooseAction: "Choose an action",
+        keepExisting: "Keep (unchanged)",
+        editExisting: "Edit in place (preserve content)",
+        deleteAndReplace: "Delete and recreate",
+        incompatibleConflict: "The existing item type does not match the plan. Editing or keeping it is unavailable.",
+        chooseAllActions: "Choose an action for every listed conflict.",
+        destructiveConfirm: "You chose delete and recreate. Channels may lose their messages, roles lose their assignments, and categories may leave child channels uncategorized. Continue?",
         cancel: "Discard plan",
         cancelConfirm: "Discard this plan?",
-        created: (counts) => `Server created: ${counts.roles.length} roles, ${counts.categories.length} categories, and ${counts.channels.length} channels.`,
+        created: (result) => {
+            const count = (items) => Object.values(items || {}).reduce((total, names) => total + names.length, 0);
+            const details = [];
+            if (count(result.updated)) details.push(`${count(result.updated)} updated`);
+            if (count(result.deleted)) details.push(`${count(result.deleted)} deleted`);
+            if (count(result.kept)) details.push(`${count(result.kept)} existing items kept`);
+            const created = result.created || {};
+            return `Server build complete: ${created.roles?.length || 0} roles, ${created.categories?.length || 0} categories, and ${created.channels?.length || 0} channels created${details.length ? `; ${details.join("; ")}` : ""}.`;
+        },
         cancelled: "Plan discarded. Nothing was created.",
         selectServer: "Select a server",
         selected: "Server",
@@ -188,6 +222,23 @@ function renderAiPlan(result) {
     const newcomer = preview.first_five_minutes;
     const designDecisions = preview.design_decisions || [];
     const warnings = [...(preview.warnings || []), ...(result.warnings || [])];
+    const conflictsHtml = (result.conflicts || []).map((conflict) => {
+        const typeLabel = conflict.kind === "role" ? copy.role :
+            conflict.kind === "category" ? copy.category : copy.channel;
+        const options = [
+            `<option value="">${escapeHtml(copy.chooseAction)}</option>`,
+            ...(conflict.canKeep ? [`<option value="keep">${escapeHtml(copy.keepExisting)}</option>`] : []),
+            ...(conflict.canEdit ? [`<option value="edit">${escapeHtml(copy.editExisting)}</option>`] : []),
+            `<option value="delete_replace">${escapeHtml(copy.deleteAndReplace)}</option>`
+        ].join("");
+        return `
+            <label class="ai-conflict-item">
+                <span><strong>${escapeHtml(typeLabel)}: ${escapeHtml(conflict.name)}</strong>
+                    <span class="ai-muted"> · ${escapeHtml(conflict.existingName)}</span></span>
+                <select required data-conflict-id="${escapeHtml(conflict.id)}">${options}</select>
+                ${!conflict.canKeep && !conflict.canEdit ? `<span class="ai-muted">${escapeHtml(copy.incompatibleConflict)}</span>` : ""}
+            </label>`;
+    }).join("");
 
     panel.innerHTML = `
         <div class="ai-plan-heading">
@@ -206,6 +257,7 @@ function renderAiPlan(result) {
         ${preview.assumption ? `<div class="ai-rationale"><strong>${escapeHtml(copy.assumptions)}</strong><p>${escapeHtml(preview.assumption)}</p></div>` : ""}
         ${designDecisions.length ? `<div class="ai-rationale"><strong>${escapeHtml(copy.designDecisions)}</strong><ul>${designDecisions.map((decision) => `<li>${escapeHtml(decision)}</li>`).join("")}</ul></div>` : ""}
         ${warnings.length ? `<div class="ai-warning"><strong>${escapeHtml(copy.warnings)}</strong><ul>${warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join("")}</ul></div>` : ""}
+        ${(result.conflicts || []).length ? `<section class="ai-warning ai-conflict-list"><strong>${escapeHtml(copy.conflicts)}</strong><p>${escapeHtml(copy.conflictIntro)}</p>${conflictsHtml}</section>` : ""}
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.role)}</summary><ul class="ai-role-list">${rolesHtml || `<li>${escapeHtml(copy.noPermissions)}</li>`}</ul></details>
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.category)}</summary>${categoriesHtml || `<p class="ai-muted">—</p>`}</details>
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.channel)}</summary>${channelsHtml || `<p class="ai-muted">—</p>`}</details>
@@ -340,12 +392,22 @@ async function confirmAiPlan() {
     const planId = aiCurrentPlan.planId;
     const confirmButton = document.getElementById("aiConfirmPlan");
     const cancelButton = document.getElementById("aiCancelPlan");
+    const conflictActions = {};
+    for (const select of document.querySelectorAll("[data-conflict-id]")) {
+        if (!select.value) {
+            addAiMessage("assistant", copy.chooseAllActions);
+            return;
+        }
+        conflictActions[select.dataset.conflictId] = select.value;
+    }
+    if (Object.values(conflictActions).includes("delete_replace") &&
+        !window.confirm(copy.destructiveConfirm)) return;
     if (confirmButton) confirmButton.disabled = true;
     if (cancelButton) cancelButton.disabled = true;
     try {
         const result = await startAiJob(
             `/api/servers/${encodeURIComponent(guildId)}/ai/plans/${encodeURIComponent(planId)}/confirm`,
-            {},
+            { conflictActions },
             "applying",
             guildId
         );
@@ -358,6 +420,10 @@ async function confirmAiPlan() {
         }
     } catch (error) {
         if (selectedServer?.id === guildId && aiCurrentPlan?.planId === planId) {
+            if (Array.isArray(error.data?.conflicts)) {
+                aiCurrentPlan.conflicts = error.data.conflicts;
+                renderAiPlan(aiCurrentPlan);
+            }
             addAiMessage("assistant", `${copy.error}${error.message || error}`);
         }
         if (confirmButton) confirmButton.disabled = false;
