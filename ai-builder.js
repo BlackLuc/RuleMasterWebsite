@@ -4,23 +4,29 @@ const aiBuilderCopy = {
         noServer: "Wähle zuerst einen Discord-Server aus.",
         noBot: "RuleMaster ist noch nicht auf diesem Server. Lade den Bot ein, bevor du einen Plan erstellst.",
         intro: "Beschreibe, was du brauchst. RuleMaster zeigt dir einen prüfbaren Plan; erstellt wird erst nach deiner Bestätigung.",
-        transparency: "Sichtbarer Fortschritt und Plan-Zusammenfassungen statt verborgenem internem Gedankenprotokoll.",
+        transparency: "Ich zeige Fortschritt, Annahmen und Berechtigungsentscheidungen – keine verborgenen internen Gedankengänge.",
         ask: "Was für einen Discord-Server möchtest du erstellen?",
+        answerClarification: "Beantworte die Rückfragen oder ergänze noch Wünsche.",
         change: "Was soll am aktuellen Plan geändert werden?",
         start: "Plan erstellen",
+        continue: "Antwort senden",
         revise: "Änderung einarbeiten",
         language: "Sprache des Plans",
+        languageHint: "Neue Entwürfe und Antworten werden in dieser Sprache erstellt.",
         german: "Deutsch",
         english: "Englisch",
         working: "RuleMaster arbeitet an deinem Plan …",
         connecting: "Verbinde mit dem KI-Dienst (beim kostenlosen Host kann der Kaltstart dauern)",
         generating: "Erstelle einen Serverentwurf",
         validating: "Prüfe Rollen, Kanäle und Berechtigungen",
+        clarifying: "Prüfe, ob wichtige Angaben fehlen",
         ready: "Vorschau bereit",
         applying: "Prüfe Serverzugriff und Limits",
         creating: "Erstelle den bestätigten Serverplan",
         error: "Der Vorgang ist fehlgeschlagen: ",
         readyMessage: "Der Plan ist fertig. Prüfe Rollen, Kategorien, Kanäle und @everyone-Rechte rechts. Du kannst Änderungen anfordern oder den Plan bestätigen.",
+        clarificationIntro: "Damit ich passend planen kann, brauche ich noch:",
+        contextTooLong: "Der bisherige Verlauf ist zu lang. Bitte starte mit einer kürzeren Beschreibung.",
         role: "Rollen",
         category: "Kategorien",
         channel: "Kanäle",
@@ -28,6 +34,7 @@ const aiBuilderCopy = {
         denies: "Verweigert",
         noPermissions: "Keine zusätzlichen Rechte",
         assumptions: "Annahmen",
+        designDecisions: "Warum dieser Aufbau?",
         warnings: "Warnungen",
         detailedPlan: "Vollständigen Plan anzeigen",
         confirm: "Plan bestätigen und erstellen",
@@ -44,23 +51,29 @@ const aiBuilderCopy = {
         noServer: "Select a Discord server first.",
         noBot: "RuleMaster is not in this server yet. Invite the bot before creating a plan.",
         intro: "Describe what you need. RuleMaster will show a reviewable plan; nothing is created until you confirm.",
-        transparency: "Visible progress and plan summaries instead of hidden internal reasoning.",
+        transparency: "I show progress, assumptions, and permission decisions—not hidden internal reasoning.",
         ask: "What kind of Discord server do you want to create?",
+        answerClarification: "Answer the follow-up questions or add any other preferences.",
         change: "What should change in the current plan?",
         start: "Create plan",
+        continue: "Send answer",
         revise: "Apply requested changes",
         language: "Plan language",
+        languageHint: "New drafts and replies will use this language.",
         german: "German",
         english: "English",
         working: "RuleMaster is working on your plan …",
         connecting: "Connecting to the AI service (a free host may need to wake up)",
         generating: "Drafting the server plan",
         validating: "Checking roles, channels, and permissions",
+        clarifying: "Checking whether important details are missing",
         ready: "Preview ready",
         applying: "Checking server access and limits",
         creating: "Creating the confirmed server plan",
         error: "The request failed: ",
         readyMessage: "The plan is ready. Review roles, categories, channels, and @everyone permissions. Request changes or confirm it.",
+        clarificationIntro: "To plan this well, I need a little more detail:",
+        contextTooLong: "The conversation is too long. Please start with a shorter description.",
         role: "Roles",
         category: "Categories",
         channel: "Channels",
@@ -68,6 +81,7 @@ const aiBuilderCopy = {
         denies: "Denies",
         noPermissions: "No additional permissions",
         assumptions: "Assumptions",
+        designDecisions: "Why this layout?",
         warnings: "Warnings",
         detailedPlan: "Show full plan",
         confirm: "Confirm and create",
@@ -115,10 +129,11 @@ function renderAiActivity(stage) {
     const steps = document.getElementById("aiSteps");
     if (!activity || !steps) return;
     const copy = getAiBuilderCopy();
-    const stages = ["connecting", "generating", "validating"];
+    const stages = ["connecting", "generating", "clarifying", "validating"];
     const labels = {
         connecting: copy.connecting,
         generating: copy.generating,
+        clarifying: copy.clarifying,
         validating: copy.validating,
         applying: copy.applying,
         creating: copy.creating
@@ -171,6 +186,7 @@ function renderAiPlan(result) {
             </details>`;
     }).join("");
     const newcomer = preview.first_five_minutes;
+    const designDecisions = preview.design_decisions || [];
     const warnings = [...(preview.warnings || []), ...(result.warnings || [])];
 
     panel.innerHTML = `
@@ -188,6 +204,7 @@ function renderAiPlan(result) {
         </div>
         ${newcomer?.channel && newcomer?.action ? `<div class="ai-rationale"><strong>${escapeHtml(aiUiLanguage === "de" ? "Einstieg" : "Newcomer start")}</strong><p>#${escapeHtml(newcomer.channel)} — ${escapeHtml(newcomer.action)}</p></div>` : ""}
         ${preview.assumption ? `<div class="ai-rationale"><strong>${escapeHtml(copy.assumptions)}</strong><p>${escapeHtml(preview.assumption)}</p></div>` : ""}
+        ${designDecisions.length ? `<div class="ai-rationale"><strong>${escapeHtml(copy.designDecisions)}</strong><ul>${designDecisions.map((decision) => `<li>${escapeHtml(decision)}</li>`).join("")}</ul></div>` : ""}
         ${warnings.length ? `<div class="ai-warning"><strong>${escapeHtml(copy.warnings)}</strong><ul>${warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join("")}</ul></div>` : ""}
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.role)}</summary><ul class="ai-role-list">${rolesHtml || `<li>${escapeHtml(copy.noPermissions)}</li>`}</ul></details>
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.category)}</summary>${categoriesHtml || `<p class="ai-muted">—</p>`}</details>
@@ -206,7 +223,7 @@ function renderAiPlan(result) {
         input.minLength = 3;
     }
     if (submit) submit.textContent = copy.revise;
-    if (language) language.value = result.language || language.value;
+    if (language) language.value = aiUiLanguage;
     document.getElementById("aiConfirmPlan")?.addEventListener("click", confirmAiPlan);
     document.getElementById("aiCancelPlan")?.addEventListener("click", cancelAiPlan);
 }
@@ -236,15 +253,32 @@ async function submitAiMessage(event) {
     const text = input?.value.trim();
     if (!text || !submit) return;
 
+    aiUiLanguage = language;
+    localStorage.setItem("rulemaster_ai_language", aiUiLanguage);
     const copy = getAiBuilderCopy();
     const guildId = selectedServer.id;
+    const revisingPlan = Boolean(aiCurrentPlan);
+    const draftTurns = revisingPlan
+        ? null
+        : [...aiDraftContext, { role: "user", text }];
+    const description = draftTurns
+        ? draftTurns.map((turn, index) => {
+            if (index === 0) return `Original server request:\n${turn.text}`;
+            const label = turn.role === "assistant" ? "RuleMaster clarification" : "User answer";
+            return `${label}:\n${turn.text}`;
+        }).join("\n\n")
+        : "";
+    if (description.length > 8000) {
+        addAiMessage("assistant", copy.contextTooLong);
+        return;
+    }
     addAiMessage("user", text);
     input.value = "";
     input.disabled = true;
     submit.disabled = true;
     try {
         const guildPath = `/api/servers/${encodeURIComponent(guildId)}/ai`;
-        const result = aiCurrentPlan
+        const result = revisingPlan
             ? await startAiJob(
                 `${guildPath}/plans/${encodeURIComponent(aiCurrentPlan.planId)}/changes`,
                 { changes: text, language },
@@ -253,12 +287,39 @@ async function submitAiMessage(event) {
             )
             : await startAiJob(
                 `${guildPath}/jobs`,
-                { description: text, language },
+                {
+                    description,
+                    language,
+                    clarification_round: aiClarificationRound
+                },
                 "connecting",
                 guildId
             );
         if (selectedServer?.id !== guildId) return;
-        if (!result?.plan) return;
+        if (result?.clarification?.questions?.length) {
+            renderAiActivity("clarifying");
+            const questions = result.clarification.questions
+                .map((question, index) => `${index + 1}. ${question}`)
+                .join("\n");
+            aiDraftContext = [...draftTurns, { role: "assistant", text: questions }];
+            aiClarificationRound = Math.min(aiClarificationRound + 1, 2);
+            addAiMessage("assistant", `${copy.clarificationIntro}\n${questions}`);
+            const nextInput = document.getElementById("aiInput");
+            const nextSubmit = document.getElementById("aiSubmit");
+            if (nextInput) {
+                nextInput.placeholder = copy.answerClarification;
+                nextInput.minLength = 1;
+            }
+            if (nextSubmit) nextSubmit.textContent = copy.continue;
+            return;
+        }
+        if (!result?.plan) throw new Error("The AI did not return a plan or follow-up questions.");
+        if (!revisingPlan) {
+            aiDraftContext = [];
+            aiClarificationRound = 0;
+        }
+        aiUiLanguage = result.language || aiUiLanguage;
+        localStorage.setItem("rulemaster_ai_language", aiUiLanguage);
         renderAiPlan(result);
         addAiMessage("assistant", copy.readyMessage);
     } catch (error) {
@@ -290,6 +351,8 @@ async function confirmAiPlan() {
         );
         if (selectedServer?.id === guildId && aiCurrentPlan?.planId === planId) {
             aiCurrentPlan = null;
+            aiDraftContext = [];
+            aiClarificationRound = 0;
             document.getElementById("aiPlanPanel")?.replaceChildren();
             addAiMessage("assistant", copy.created(result.created));
         }
@@ -315,6 +378,8 @@ async function cancelAiPlan() {
         );
         if (selectedServer?.id === guildId && aiCurrentPlan?.planId === planId) {
             aiCurrentPlan = null;
+            aiDraftContext = [];
+            aiClarificationRound = 0;
             document.getElementById("aiPlanPanel")?.replaceChildren();
             addAiMessage("assistant", copy.cancelled);
             const input = document.getElementById("aiInput");
@@ -322,7 +387,7 @@ async function cancelAiPlan() {
             if (input) {
                 input.placeholder = copy.ask;
                 input.maxLength = 4000;
-                input.minLength = 10;
+                input.minLength = 1;
             }
             if (submit) submit.textContent = copy.start;
         }
@@ -377,8 +442,9 @@ function renderAiBuilder() {
                                 <option value="en" ${aiUiLanguage === "en" ? "selected" : ""}>${escapeHtml(copy.english)}</option>
                             </select>
                         </div>
-                        <textarea id="aiInput" minlength="${aiCurrentPlan ? 3 : 10}" maxlength="${aiCurrentPlan ? 1000 : 4000}" required placeholder="${escapeHtml(aiCurrentPlan ? copy.change : copy.ask)}"></textarea>
-                        <button class="btn btn-discord-sm" id="aiSubmit" type="submit">${escapeHtml(aiCurrentPlan ? copy.revise : copy.start)}</button>
+                        <p class="ai-language-hint">${escapeHtml(copy.languageHint)}</p>
+                        <textarea id="aiInput" minlength="1" maxlength="${aiCurrentPlan ? 1000 : 4000}" required placeholder="${escapeHtml(aiCurrentPlan ? copy.change : aiClarificationRound ? copy.answerClarification : copy.ask)}"></textarea>
+                        <button class="btn btn-discord-sm" id="aiSubmit" type="submit">${escapeHtml(aiCurrentPlan ? copy.revise : aiClarificationRound ? copy.continue : copy.start)}</button>
                     </form>
                 </section>
                 <aside class="card ai-plan-panel" id="aiPlanPanel" aria-label="Plan preview"></aside>
@@ -387,5 +453,17 @@ function renderAiBuilder() {
 
     renderAiConversation();
     if (aiCurrentPlan) renderAiPlan(aiCurrentPlan);
+    document.getElementById("aiLanguage")?.addEventListener("change", (event) => {
+        const input = document.getElementById("aiInput");
+        const previousText = input?.value || "";
+        aiUiLanguage = event.currentTarget.value;
+        localStorage.setItem("rulemaster_ai_language", aiUiLanguage);
+        renderAiBuilder();
+        const nextInput = document.getElementById("aiInput");
+        if (nextInput) {
+            nextInput.value = previousText;
+            nextInput.focus();
+        }
+    });
     document.getElementById("aiComposer")?.addEventListener("submit", submitAiMessage);
 }

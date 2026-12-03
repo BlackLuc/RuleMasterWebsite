@@ -22,7 +22,9 @@ let isDirty = false;
 let suppressDirty = false;
 let aiCurrentPlan = null;
 let aiConversation = [];
-let aiUiLanguage = (navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en";
+let aiDraftContext = [];
+let aiClarificationRound = 0;
+let aiUiLanguage = localStorage.getItem("rulemaster_ai_language") === "de" ? "de" : "en";
 
 function setDirty(val) {
     isDirty = !!val;
@@ -209,6 +211,10 @@ async function logout() {
     currentUser = null;
     currentServers = [];
     selectedServer = null;
+    aiCurrentPlan = null;
+    aiConversation = [];
+    aiDraftContext = [];
+    aiClarificationRound = 0;
     showLogin();
     showToast("Logged out.");
 }
@@ -273,6 +279,8 @@ async function selectServer(server) {
     if (selectedServer && selectedServer.id !== server.id) {
         aiCurrentPlan = null;
         aiConversation = [];
+        aiDraftContext = [];
+        aiClarificationRound = 0;
     }
     selectedServer = server;
     renderServers();
