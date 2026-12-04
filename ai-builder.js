@@ -26,7 +26,8 @@ const aiBuilderCopy = {
         error: "Der Vorgang ist fehlgeschlagen: ",
         readyMessage: "Der Plan ist fertig. Prüfe Rollen, Kategorien, Kanäle und @everyone-Rechte rechts. Du kannst Änderungen anfordern oder den Plan bestätigen.",
         clarificationIntro: "Damit ich passend planen kann, brauche ich noch:",
-        contextTooLong: "Der bisherige Verlauf ist zu lang. Bitte starte mit einer kürzeren Beschreibung.",
+        contextTooLong: "Die Angaben sind zu lang für eine einzelne KI-Anfrage. Bitte fasse deine Wünsche kürzer zusammen.",
+        clarificationAnswerTooLong: "Bitte fasse diese Ergänzung auf höchstens 1.800 Zeichen zusammen.",
         role: "Rollen",
         category: "Kategorien",
         channel: "Kanäle",
@@ -90,7 +91,8 @@ const aiBuilderCopy = {
         error: "The request failed: ",
         readyMessage: "The plan is ready. Review roles, categories, channels, and @everyone permissions. Request changes or confirm it.",
         clarificationIntro: "To plan this well, I need a little more detail:",
-        contextTooLong: "The conversation is too long. Please start with a shorter description.",
+        contextTooLong: "These details are too long for one AI request. Please summarize your requirements more briefly.",
+        clarificationAnswerTooLong: "Please keep this follow-up under 1,800 characters.",
         role: "Roles",
         category: "Categories",
         channel: "Channels",
@@ -312,16 +314,22 @@ async function submitAiMessage(event) {
     const revisingPlan = Boolean(aiCurrentPlan);
     const draftTurns = revisingPlan
         ? null
-        : [...aiDraftContext, { role: "user", text }];
+        : [
+            ...aiDraftContext.filter((turn) => turn.role === "user"),
+            { role: "user", text }
+        ];
     const description = draftTurns
         ? draftTurns.map((turn, index) => {
             if (index === 0) return `Original server request:\n${turn.text}`;
-            const label = turn.role === "assistant" ? "RuleMaster clarification" : "User answer";
-            return `${label}:\n${turn.text}`;
+            return `Additional user requirements:\n${turn.text}`;
         }).join("\n\n")
         : "";
     if (description.length > 8000) {
         addAiMessage("assistant", copy.contextTooLong);
+        return;
+    }
+    if (!revisingPlan && aiClarificationRound > 0 && text.length > 1800) {
+        addAiMessage("assistant", copy.clarificationAnswerTooLong);
         return;
     }
     addAiMessage("user", text);
@@ -353,7 +361,7 @@ async function submitAiMessage(event) {
             const questions = result.clarification.questions
                 .map((question, index) => `${index + 1}. ${question}`)
                 .join("\n");
-            aiDraftContext = [...draftTurns, { role: "assistant", text: questions }];
+            aiDraftContext = draftTurns;
             aiClarificationRound = Math.min(aiClarificationRound + 1, 2);
             addAiMessage("assistant", `${copy.clarificationIntro}\n${questions}`);
             const nextInput = document.getElementById("aiInput");
@@ -361,6 +369,7 @@ async function submitAiMessage(event) {
             if (nextInput) {
                 nextInput.placeholder = copy.answerClarification;
                 nextInput.minLength = 1;
+                nextInput.maxLength = 1800;
             }
             if (nextSubmit) nextSubmit.textContent = copy.continue;
             return;
