@@ -1,24 +1,25 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0d10">
-  <title>RuleMaster 2.0 â€” Discord Community Control</title>
-  <meta name="description" content="RuleMaster 2.0: Discord moderation, tickets, welcomes and community tools."><meta property="og:title" content="RuleMaster 2.0 â€” Discord Community Control"><meta property="og:description" content="Your server, under control. Moderation, support and community tools."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+  <title>RuleMaster 2.0 — KI-gestützter Discord Server Builder</title>
+  <meta name="description" content="Plane Discord-Rollen, Kategorien und Kanäle mit RuleMaster. Prüfe den Plan und bestätige, bevor Änderungen vorgenommen werden.">
+  <meta property="og:title" content="RuleMaster 2.0 — KI-gestützter Discord Server Builder">
+  <meta property="og:description" content="Beschreibe deinen Discord-Server, prüfe den Plan und bestätige ihn vor der Erstellung.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
-  <script src="script.js?v=9" defer></script>
-  <script src="ai-builder.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=11">
+  <script src="script.js?v=10" defer></script>
+  <script src="ai-builder.js?v=3" defer></script>
 </head>
 <body>
-
-  <!-- PUBLIC LANDING PAGE (MEE6 STYLE) -->
+  <!-- PUBLIC LANDING PAGE -->
   <div id="loginView" class="landing-page">
-    
-    <!-- Top Navigation Bar -->
     <header class="navbar">
       <div class="nav-container">
         <a class="nav-logo" href="#">
@@ -27,14 +28,14 @@
         </a>
 
         <nav class="nav-links">
-          <a href="#features">Plugins</a>
+          <a href="#ai-core">AI Server Builder</a>
           <a href="#features">Features</a>
           <a href="https://discord.gg/" target="_blank" rel="noopener">Support</a>
         </nav>
 
         <div class="nav-actions">
-          <button class="btn btn-discord-sm login-trigger">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <button class="btn btn-discord-sm login-trigger" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
               <path d="M19.54 4.23A18.65 18.65 0 0 0 15.8 3l-.46.94a17.26 17.26 0 0 0-6.68 0L8.2 3a18.72 18.72 0 0 0-3.74 1.23C2.09 7.86 1.45 11.39 1.77 14.87a18.7 18.7 0 0 0 4.59 2.31l1.11-1.5a11.88 11.88 0 0 1-1.75-.84l.42-.32a13.3 13.3 0 0 0 11.72 0l.43.32a11.78 11.78 0 0 1-1.76.84l1.11 1.5a18.67 18.67 0 0 0 4.59-2.31c.37-4.08-.63-7.58-2.69-10.64ZM8.63 13.58c-1.13 0-2.05-1.04-2.05-2.32s.9-2.33 2.05-2.33 2.07 1.05 2.05 2.33c0 1.28-.91 2.32-2.05 2.32Zm6.74 0c-1.13 0-2.05-1.04-2.05-2.32s.9-2.33 2.05-2.33 2.07 1.05 2.05 2.33c0 1.28-.91 2.32-2.05 2.32Z"/>
             </svg>
             <span>Login with Discord</span>
@@ -43,56 +44,171 @@
       </div>
     </header>
 
-    <!-- Hero Section -->
+    <!-- STANDOUT HERO -->
     <section class="hero">
-      <img class="hero-scene" src="assets/rulemaster-sentinel.webp" alt="RuleMaster sentinel in graphite and crimson armor"><div class="hero-container">
-        <div class="hero-content">
-          <p class="eyebrow"><span class="status-dot"></span> YOUR DISCORD. YOUR RULES.</p><h1 class="hero-title">RuleMaster <span class="gradient-text">2.0</span></h1><h2 class="hero-tagline">Your community.<br>Under control.</h2>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-scanline" aria-hidden="true"></div>
+      <div class="hero-container">
+        <div class="hero-content fade-up">
+          <p class="eyebrow"><span class="status-dot"></span> AI SERVER BUILDER</p>
+          <h1 class="hero-tagline">RuleMaster <span class="gradient-text">2.0</span></h1>
+          <h2 class="hero-title">Dein Server. Mit KI geplant. Von dir freigegeben.</h2>
           <p class="hero-subtitle">
-            Moderate the chaos. Welcome your people. Keep the conversation going. One Discord bot for everything your community needs.
+            Plane Rollen, Kategorien und Kanäle mit RuleMaster. Prüfe Berechtigungen und vorhandene Konflikte, bevor du den Aufbau bestätigst.
           </p>
           <div class="hero-cta">
-            <button class="btn btn-discord-lg login-trigger">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <button class="btn btn-discord-lg login-trigger" type="button">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
                 <path d="M19.54 4.23A18.65 18.65 0 0 0 15.8 3l-.46.94a17.26 17.26 0 0 0-6.68 0L8.2 3a18.72 18.72 0 0 0-3.74 1.23C2.09 7.86 1.45 11.39 1.77 14.87a18.7 18.7 0 0 0 4.59 2.31l1.11-1.5a11.88 11.88 0 0 1-1.75-.84l.42-.32a13.3 13.3 0 0 0 11.72 0l.43.32a11.78 11.78 0 0 1-1.76.84l1.11 1.5a18.67 18.67 0 0 0 4.59-2.31c.37-4.08-.63-7.58-2.69-10.64ZM8.63 13.58c-1.13 0-2.05-1.04-2.05-2.32s.9-2.33 2.05-2.33 2.07 1.05 2.05 2.33c0 1.28-.91 2.32-2.05 2.32Zm6.74 0c-1.13 0-2.05-1.04-2.05-2.32s.9-2.33 2.05-2.33 2.07 1.05 2.05 2.33c0 1.28-.91 2.32-2.05 2.32Z"/>
               </svg>
               <span>Add to Discord</span>
             </button>
-            <a href="#features" class="btn btn-secondary">Explore Features</a>
+            <a href="#ai-core" class="btn btn-secondary">✦ Beispiel ansehen</a>
           </div>
         </div>
 
-        <div class="hero-graphic">
-          <div class="mascot-badge badge-1">Auto Mod</div>
-          <div class="mascot-badge badge-2">Welcome System</div>
-          <div class="mascot-badge badge-3">Statistics</div>
-          <span class="graphic-caption">RULEMASTER SENTINEL / 02</span>
+        <div class="hero-visual">
+          <div class="sentinel-frame">
+            <img class="sentinel-img" src="assets/rulemaster-sentinel.webp" alt="RuleMaster sentinel in graphite and crimson armor">
+            <div class="sentinel-overlay" aria-hidden="true"></div>
+            <div class="sentinel-chip chip-top float-anim">
+              <small>PLANUNGSVORSCHAU</small>
+              <strong>Server Builder v2</strong>
+            </div>
+            <div class="hero-graphic float-anim-delayed">
+              <div class="mascot-badge">Auto Mod</div>
+              <div class="mascot-badge">Welcome System</div>
+              <div class="mascot-badge">Statistics</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Social Proof Banner -->
+    <!-- SOCIAL PROOF -->
     <section class="social-proof">
       <div class="proof-container">
-        <h2>Used by communities across Discord</h2>
-        <div class="proof-stats">
-          <div class="stat-item">
-            <strong>2.5K+</strong>
-            <span>Active Guilds</span>
+        <div class="stat-item"><strong>Rollen</strong><span>mit passenden Rechten</span></div>
+        <div class="stat-item"><strong>Kanäle</strong><span>klar nach Kategorien geordnet</span></div>
+        <div class="stat-item"><strong>Konflikte</strong><span>einzeln prüfen und auswählen</span></div>
+        <div class="stat-item"><strong>Freigabe</strong><span>vor jeder Erstellung</span></div>
+      </div>
+    </section>
+
+    <!-- BIG AI SHOWCASE SECTION -->
+    <section id="ai-core" class="ai-showcase-section">
+      <div class="ai-showcase-glow" aria-hidden="true"></div>
+      <div class="ai-showcase-container">
+        <div class="ai-showcase-head">
+          <div>
+            <p class="eyebrow eyebrow-accent">✦ KI-GESTÜTZTE SERVERPLANUNG</p>
+            <h2>Beschreib deinen Server. <span class="gradient-text">Unsere KI baut ihn.</span></h2>
+            <p class="ai-showcase-lead">
+              Beschreibe deine Community. RuleMaster plant Rollen, Kategorien, Kanäle und Berechtigungen. Vorhandene Namenskonflikte werden einzeln angezeigt; erstellt wird erst nach deiner Bestätigung.
+            </p>
           </div>
-          <div class="stat-item">
-            <strong>100K+</strong>
-            <span>Users Managed</span>
+          <button class="btn btn-discord-lg login-trigger" type="button">✦ AI Builder starten</button>
+        </div>
+
+        <div class="ai-demo-grid">
+          <div class="ai-demo-card">
+            <div class="ai-demo-top">
+              <span>1. SERVER-IDEE WÄHLEN</span>
+              <span class="ai-pill-success">DE &amp; EN</span>
+            </div>
+            <div class="ai-preset-row" id="aiPresetRow">
+              <button type="button" class="ai-preset-btn active" data-preset="gaming">Gaming Community</button>
+              <button type="button" class="ai-preset-btn" data-preset="roblox">Roblox Studio</button>
+              <button type="button" class="ai-preset-btn" data-preset="creator">Creator Hub</button>
+            </div>
+            <div class="ai-prompt-box">
+              <small>PROMPT AN RULEMASTER KI</small>
+              <p id="aiDemoPrompt">„Erstelle einen Gaming-Server mit LFG-Kanälen, einem Turnier-Bereich und privaten Team-Kanälen.“</p>
+            </div>
+            <div class="ai-pipeline-box">
+              <small>BEISPIELABLAUF</small>
+              <ol class="ai-demo-stages" id="aiDemoStages">
+                <li class="done">✓ Anfrage</li>
+                <li class="done">✓ Planentwurf</li>
+                <li class="done">✓ Rechte prüfen</li>
+                <li class="done">✓ Freigabe</li>
+              </ol>
+            </div>
           </div>
-          <div class="stat-item">
-            <strong>99.9%</strong>
-            <span>Uptime</span>
+
+          <div class="ai-demo-card ai-demo-preview">
+            <div class="ai-preview-head">
+              <div>
+                <small>PRÜFBARER SERVER-PLAN</small>
+                <h3 id="aiDemoTitle">Gaming Community Blueprint</h3>
+              </div>
+              <div class="ai-preview-badges" id="aiDemoCounts">
+                <span>5 Rollen</span>
+                <span>3 Kategorien</span>
+              </div>
+            </div>
+            <div class="ai-preview-columns">
+              <div>
+                <p class="ai-col-label">KATEGORIEN &amp; KANÄLE</p>
+                <div id="aiDemoCategories" class="ai-cat-stack"></div>
+              </div>
+              <div class="ai-preview-right">
+                <div>
+                  <p class="ai-col-label">ROLLEN-HIERARCHIE</p>
+                  <div id="aiDemoRoles" class="ai-role-chips"></div>
+                </div>
+                <div class="ai-safety-box">
+                  <strong>🛡 Berechtigungs- &amp; Konfliktschutz</strong>
+                  <p id="aiDemoSafety">@everyone: Info-Kanäle nur lesbar; Team-Bereich privat. Konflikte werden einzeln zur Auswahl gestellt.</p>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <p class="ai-muted">Die Vorschau ist ein Beispiel und keine Live-Erstellung. RuleMaster erstellt nur den geprüften Plan und erst nach deiner Bestätigung.</p>
+
+        <div class="ai-pillars">
+          <article class="feature-card">
+            <h3>Passende Serverplanung</h3>
+            <p>Der Builder stellt Rückfragen, wenn wichtige Angaben fehlen, statt blind zu raten.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Volle Kontrolle vorab</h3>
+            <p>Du prüfst jeden Kanal, jede Rolle und jede Berechtigung im Plan und kannst jederzeit Änderungen verlangen.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Sicherer Konfliktschutz</h3>
+            <p>Bestehende Kanäle werden nie heimlich überschrieben — du entscheidest pro Konflikt über Behalten, Bearbeiten oder Ersetzen.</p>
+          </article>
         </div>
       </div>
     </section>
 
-<section id="features" class="features-section"><div class="section-heading"><div><p class="eyebrow">THE TOOLKIT</p><h2>Less admin. More community.</h2></div><span class="section-label">EVERYTHING, IN ONE BOT</span></div><div class="feature-grid"><article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">🛡</span><span class="feature-number">/01</span></div><h3>Moderation</h3><p class="feature-tagline">Keep the chaos outside.</p><p>AutoMod, spam filters, warnings, timeouts and role-based permissions.</p></article><article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">🎫</span><span class="feature-number">/02</span></div><h3>Support tickets</h3><p class="feature-tagline">A direct line to your team.</p><p>Ticket panels, staff replies and reusable support snippets.</p></article><article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">👋</span><span class="feature-number">/03</span></div><h3>Welcome & roles</h3><p class="feature-tagline">Make every arrival count.</p><p>Welcome messages, automatic roles and emoji-based reaction roles.</p></article><article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">⌘</span><span class="feature-number">/04</span></div><h3>Community tools</h3><p class="feature-tagline">Keep your server moving.</p><p>Polls, announcements, reminders, suggestions and custom commands.</p></article><article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">▥</span><span class="feature-number">/05</span></div><h3>Logging & stats</h3><p class="feature-tagline">Nothing slips through.</p><p>Dedicated event logs, member information and server statistics.</p></article><article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-number">/06</span></div><h3>Roblox</h3><p class="feature-tagline">Bring your worlds together.</p><p>Look up Roblox users and games directly from your Discord server.</p></article></div></section><footer class="landing-footer"><a class="nav-logo" href="#"><div class="logo-icon">R</div><span>RuleMaster <em>2.0</em></span></a><span>YOUR COMMUNITY. YOUR RULES.</span><a href="https://discord.gg/" target="_blank" rel="noopener">Support ↗</a></footer>
+    <!-- FEATURES TOOLKIT -->
+    <section id="features" class="features-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">THE TOOLKIT</p>
+          <h2>Weniger Admin. Mehr Community.</h2>
+        </div>
+        <span class="section-label">ALLES IN EINEM BOT</span>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">🛡</span><span class="feature-number">/01</span></div><h3>Moderation</h3><p class="feature-tagline">Chaos bleibt draußen.</p><p>AutoMod, Spam-Filter, Verwarnungen, Timeouts und rollenbasierte Berechtigungen.</p></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">🎫</span><span class="feature-number">/02</span></div><h3>Support Tickets</h3><p class="feature-tagline">Direkter Draht zum Team.</p><p>Ticket-Panels, schnelle Staff-Antworten und wiederverwendbare Support-Snippets.</p></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">👋</span><span class="feature-number">/03</span></div><h3>Welcome &amp; Roles</h3><p class="feature-tagline">Jeder Start zählt.</p><p>Willkommensnachrichten, automatische Rollen und Emoji-basierte Reaction Roles.</p></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">⌘</span><span class="feature-number">/04</span></div><h3>Community Tools</h3><p class="feature-tagline">Hält deinen Server aktiv.</p><p>Umfragen, Ankündigungen, Erinnerungen, Vorschläge und eigene Commands.</p></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">▥</span><span class="feature-number">/05</span></div><h3>Logging &amp; Stats</h3><p class="feature-tagline">Nichts geht unter.</p><p>Dedizierte Event-Logs, Mitglieder-Infos und übersichtliche Server-Statistiken.</p></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-number">/06</span></div><h3>Roblox</h3><p class="feature-tagline">Welten verbinden.</p><p>Roblox-Spieler und Games direkt aus deinem Discord-Server nachschlagen.</p></article>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <a class="nav-logo" href="#"><div class="logo-icon">R</div><span>RuleMaster <em>2.0</em></span></a>
+      <span>YOUR COMMUNITY. YOUR RULES.</span>
+      <a href="https://discord.gg/" target="_blank" rel="noopener">Support ↗</a>
+    </footer>
   </div>
 
   <!-- DASHBOARD APP (SHOWN WHEN LOGGED IN) -->
@@ -126,7 +242,7 @@
 
     <div class="main">
       <header class="topbar">
-        <button id="menuBtn" class="icon-btn menu-btn" aria-label="Open menu">â˜°</button>
+        <button id="menuBtn" class="icon-btn menu-btn" aria-label="Open menu">☰</button>
         <h2 id="pageTitle">Dashboard</h2>
         <a class="btn btn-discord-sm" id="inviteTop" href="https://discord.com/oauth2/authorize?client_id=1554166316628320306&amp;permissions=8&amp;scope=bot%20applications.commands" target="_blank" rel="noopener">＋ Add RuleMaster</a>
       </header>
@@ -135,9 +251,91 @@
   </div>
 
   <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (function () {
+      const blueprints = {
+        gaming: {
+          title: "Gaming Community Blueprint",
+          prompt: "„Erstelle einen Gaming-Server mit LFG-Kanälen, einem Turnier-Bereich und privaten Team-Kanälen.“",
+          roles: ["Admin", "Moderator", "Tournament Host", "Verified Gamer", "Member"],
+          categories: [
+            { name: "INFO & START", channels: ["# willkommen", "# regeln-und-infos", "# ankuendigungen"] },
+            { name: "COMMUNITY & LFG", channels: ["# allgemein-chat", "# mitspieler-suche", "🔊 Squad Voice #1"] },
+            { name: "SUPPORT & MODERATION", channels: ["# ticket-panel", "# mod-logs"] }
+          ],
+          safety: "@everyone: Info-Kanäle nur lesbar; Team-Bereich privat. Konflikte einzeln auswählen."
+        },
+        roblox: {
+          title: "Roblox Studio Blueprint",
+          prompt: "„Baue einen Roblox-Dev-Server mit Skripting-Hilfe, Showcase, Tester-Rollen und Support.“",
+          roles: ["Lead Dev", "Scripter", "3D Builder", "QA Tester", "Community"],
+          categories: [
+            { name: "STUDIO HQ", channels: ["# dev-updates", "# sneak-peeks"] },
+            { name: "ENTWICKLUNG", channels: ["# luau-hilfe", "# bug-reports", "🔊 Dev Standup"] }
+          ],
+          safety: "@everyone: Studio-Updates nur lesbar; Tester-Bereich rollengeschützt. Konflikte einzeln auswählen."
+        },
+        creator: {
+          title: "Creator Hub Blueprint",
+          prompt: "„Ein Creator-Server für YouTube & Twitch mit Live-Alerts, Clips, Events und VIP-Bereich.“",
+          roles: ["Creator", "Mod Team", "VIP", "Subscriber", "Viewer"],
+          categories: [
+            { name: "STREAM & NEWS", channels: ["# live-alerts", "# upload-feed"] },
+            { name: "HANGOUT", channels: ["# chat-lounge", "# clips-und-memes", "🔊 Community Stage"] }
+          ],
+          safety: "@everyone: News-Kanäle nur lesbar; VIP-Bereich privat. Konflikte einzeln auswählen."
+        }
+      };
+
+      const titleEl = document.getElementById("aiDemoTitle");
+      const promptEl = document.getElementById("aiDemoPrompt");
+      const countsEl = document.getElementById("aiDemoCounts");
+      const catsEl = document.getElementById("aiDemoCategories");
+      const rolesEl = document.getElementById("aiDemoRoles");
+      const safetyEl = document.getElementById("aiDemoSafety");
+      const stagesEl = document.getElementById("aiDemoStages");
+      const presetRow = document.getElementById("aiPresetRow");
+      if (!presetRow) return;
+
+      let timers = [];
+      function renderBlueprint(key) {
+        const bp = blueprints[key] || blueprints.gaming;
+        timers.forEach(clearTimeout);
+        timers = [];
+        const stageItems = Array.from(stagesEl.querySelectorAll("li"));
+        stageItems.forEach((li, i) => { li.className = i === 0 ? "active" : ""; });
+        [1, 2, 3].forEach((step) => {
+          timers.push(setTimeout(() => {
+            stageItems.forEach((li, i) => {
+              li.className = i < step || step === 3 ? "done" : i === step ? "active" : "";
+            });
+          }, step * 240));
+        });
+
+        titleEl.textContent = bp.title;
+        promptEl.textContent = bp.prompt;
+        countsEl.innerHTML = `<span>${bp.roles.length} Rollen</span><span>${bp.categories.length} Kategorien</span>`;
+        catsEl.innerHTML = bp.categories.map((c) => `
+          <div class="ai-cat-box">
+            <strong>${c.name}</strong>
+            <ul>${c.channels.map((ch) => `<li>${ch}</li>`).join("")}</ul>
+          </div>
+        `).join("");
+        rolesEl.innerHTML = bp.roles.map((r, i) => `<span class="${i === 0 ? "primary" : ""}">@${r}</span>`).join("");
+        safetyEl.textContent = bp.safety;
+      }
+
+      presetRow.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-preset]");
+        if (!btn) return;
+        presetRow.querySelectorAll(".ai-preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBlueprint(btn.dataset.preset);
+      });
+
+      renderBlueprint("gaming");
+    })();
+  </script>
 </body>
 </html>
-
-
-
-
