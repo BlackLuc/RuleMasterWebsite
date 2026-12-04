@@ -46,6 +46,8 @@ const aiBuilderCopy = {
         editExisting: "Bearbeiten (Inhalt bleibt erhalten)",
         deleteAndReplace: "Löschen und neu erstellen",
         incompatibleConflict: "Der vorhandene Elementtyp passt nicht zum Plan. Bearbeiten oder Behalten ist nicht verfügbar.",
+        managedRoleConflict: "Diese Rolle wird von einer Discord-Integration verwaltet. Nur Behalten ist möglich; Rechte müssen in den Integrationseinstellungen geändert werden.",
+        roleHierarchyConflict: "Die höchste RuleMaster-Rolle muss über dieser Rolle stehen, damit RuleMaster sie bearbeiten oder ersetzen kann.",
         chooseAllActions: "Bitte wähle für jeden aufgeführten Konflikt eine Aktion.",
         destructiveConfirm: "Du hast Löschen und neu erstellen gewählt. Kanäle können ihre Nachrichten verlieren, Rollen ihre Zuweisungen und Kategorien können ihre Zuordnungen verlieren. Fortfahren?",
         cancel: "Plan verwerfen",
@@ -111,6 +113,8 @@ const aiBuilderCopy = {
         editExisting: "Edit in place (preserve content)",
         deleteAndReplace: "Delete and recreate",
         incompatibleConflict: "The existing item type does not match the plan. Editing or keeping it is unavailable.",
+        managedRoleConflict: "This role is managed by a Discord integration. Only Keep is available; change its permissions in the integration settings.",
+        roleHierarchyConflict: "RuleMaster's highest role must be above this role to edit or replace it.",
         chooseAllActions: "Choose an action for every listed conflict.",
         destructiveConfirm: "You chose delete and recreate. Channels may lose their messages, roles lose their assignments, and categories may leave child channels uncategorized. Continue?",
         cancel: "Discard plan",
@@ -231,14 +235,19 @@ function renderAiPlan(result) {
             `<option value="">${escapeHtml(copy.chooseAction)}</option>`,
             ...(conflict.canKeep ? [`<option value="keep">${escapeHtml(copy.keepExisting)}</option>`] : []),
             ...(conflict.canEdit ? [`<option value="edit">${escapeHtml(copy.editExisting)}</option>`] : []),
-            `<option value="delete_replace">${escapeHtml(copy.deleteAndReplace)}</option>`
+            ...(conflict.canDelete !== false ? [`<option value="delete_replace">${escapeHtml(copy.deleteAndReplace)}</option>`] : [])
         ].join("");
+        const restrictionMessage = conflict.restrictionReason === "managed_role"
+            ? copy.managedRoleConflict
+            : conflict.restrictionReason === "role_hierarchy" ? copy.roleHierarchyConflict : null;
         return `
             <label class="ai-conflict-item">
                 <span><strong>${escapeHtml(typeLabel)}: ${escapeHtml(conflict.name)}</strong>
                     <span class="ai-muted"> · ${escapeHtml(conflict.existingName)}</span></span>
                 <select required data-conflict-id="${escapeHtml(conflict.id)}">${options}</select>
-                ${!conflict.canKeep && !conflict.canEdit ? `<span class="ai-muted">${escapeHtml(copy.incompatibleConflict)}</span>` : ""}
+                ${restrictionMessage
+                    ? `<span class="ai-muted">${escapeHtml(restrictionMessage)}</span>`
+                    : !conflict.canKeep && !conflict.canEdit ? `<span class="ai-muted">${escapeHtml(copy.incompatibleConflict)}</span>` : ""}
             </label>`;
     }).join("");
 
