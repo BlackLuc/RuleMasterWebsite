@@ -24,3 +24,11 @@ Dashboard checks used temporary review state, not a real Discord account.
 Live Discord login, server changes and AI requests were not tested. These
 still depend on your existing bot-hosting service configured in script.js.
 No server-side service code was supplied or changed.
+
+Revision 2 — AI Builder containment fixes
+Long names, links, permissions, analysis cards, recommendation buttons and
+conflict dropdowns now stay inside their panels. Narrow desktop layouts stack
+the panels to keep controls readable. Tested populated analysis and plan
+results at 1280, 1100, 1024, 1000, 768, 390 and 320 pixels with no horizontal
+overflow. These checks use synthetic review content, not live AI results.
+Only style.css and this readme changed from the previous ZIP.

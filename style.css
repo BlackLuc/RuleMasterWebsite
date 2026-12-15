@@ -855,3 +855,80 @@ button:disabled:hover,
 .ai-composer textarea { min-width: 0; max-width: 100%; }
 .ai-composer-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .feature-card:hover, .nav a.active { border-color: color-mix(in oklab, var(--accent) 65%, var(--border)); }
+
+/* AI Builder containment: wrap content rather than hiding it outside cards. */
+#aiBuilderRoot,
+#aiBuilderRoot * { min-width: 0; }
+#aiBuilderRoot { width: 100%; overflow-wrap: anywhere; }
+#aiBuilderRoot .ai-builder-grid {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+}
+#aiBuilderRoot .ai-chat-panel,
+#aiBuilderRoot .ai-plan-panel { width: 100%; max-width: 100%; }
+#aiBuilderRoot :is(.ai-analysis, .ai-composer, .ai-analysis-block,
+  .ai-analysis-summary, .ai-style-options, .ai-plan-item,
+  .ai-conflict-item, .ai-message, .ai-rationale, .ai-warning) {
+  max-width: 100%;
+}
+#aiBuilderRoot :is(p, h2, h3, h4, strong, span, code, li, summary) {
+  overflow-wrap: anywhere;
+}
+#aiBuilderRoot .ai-analysis-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#aiBuilderRoot .ai-style-options { display: grid; gap: 12px; }
+#aiBuilderRoot :is(.ai-analysis-header, .ai-analysis-item-head) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#aiBuilderRoot .ai-analysis-header > h3 { flex: 1 1 180px; }
+#aiBuilderRoot .ai-analysis-item-head > strong { flex: 1 1 140px; }
+#aiBuilderRoot :is(.ai-severity, .ai-counts span, .ai-stage-list li) {
+  width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+}
+#aiBuilderRoot .ai-plan-heading { flex-wrap: wrap; }
+#aiBuilderRoot .ai-plan-heading > div { flex: 1 1 200px; }
+#aiBuilderRoot .ai-plan-state { flex: 0 1 130px; }
+#aiBuilderRoot :is(select, textarea) { width: 100%; max-width: 100%; }
+#aiBuilderRoot .ai-language-row select { width: auto; }
+#aiBuilderRoot :is(.ai-recommendation-actions, .ai-composer-actions,
+  .ai-plan-actions, .ai-actions-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 100%;
+}
+#aiBuilderRoot .btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex-shrink: 1;
+}
+#aiBuilderRoot .ai-plan-json pre {
+  width: 100%;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1200px) {
+  #aiBuilderRoot .ai-builder-grid { grid-template-columns: minmax(0, 1fr); }
+  #aiBuilderRoot .ai-plan-panel { position: static; max-height: none; }
+}
+@media (max-width: 600px) {
+  #aiBuilderRoot :is(.ai-recommendation-actions, .ai-composer-actions, .ai-plan-actions) {
+    width: 100%;
+  }
+  #aiBuilderRoot :is(.ai-recommendation-actions, .ai-composer-actions, .ai-plan-actions) > .btn {
+    flex: 1 1 160px;
+  }
+  #aiBuilderRoot .ai-plan-state { max-width: 100%; text-align: left; }
+}
