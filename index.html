@@ -101,19 +101,19 @@
       <div class="ai-showcase-container">
         <div class="ai-showcase-head">
           <div>
-            <p class="eyebrow eyebrow-accent">✦ KI-GESTÜTZTE SERVERPLANUNG</p>
+            <p class="eyebrow eyebrow-accent">✦ AI-POWERED SERVER PLANNING</p>
             <h2>Beschreib deinen Server. <span class="gradient-text">Unsere KI baut ihn.</span></h2>
             <p class="ai-showcase-lead">
-              Beschreibe deine Community. RuleMaster plant Rollen, Kategorien, Kanäle und Berechtigungen. Vorhandene Namenskonflikte werden einzeln angezeigt; erstellt wird erst nach deiner Bestätigung.
+              Describe your community. RuleMaster plans roles, categories, channels, and permissions. Existing name conflicts are shown one by one; nothing is created until you confirm.
             </p>
           </div>
-          <button class="btn btn-discord-lg login-trigger" type="button">✦ AI Builder starten</button>
+          <button class="btn btn-discord-lg login-trigger" type="button">✦ Start AI Builder</button>
         </div>
 
         <div class="ai-demo-grid">
           <div class="ai-demo-card">
             <div class="ai-demo-top">
-              <span>1. SERVER-IDEE WÄHLEN</span>
+              <span>1. CHOOSE A SERVER IDEA</span>
               <span class="ai-pill-success">DE &amp; EN</span>
             </div>
             <div class="ai-preset-row" id="aiPresetRow">
@@ -122,16 +122,16 @@
               <button type="button" class="ai-preset-btn" data-preset="creator">Creator Hub</button>
             </div>
             <div class="ai-prompt-box">
-              <small>PROMPT AN RULEMASTER KI</small>
-              <p id="aiDemoPrompt">„Erstelle einen Gaming-Server mit LFG-Kanälen, einem tournament area und privaten Team-Kanälen.“</p>
+              <small>PROMPT TO RULEMASTER AI</small>
+              <p id="aiDemoPrompt">"Create a gaming server with LFG channels, a tournament area, and private team channels."</p>
             </div>
             <div class="ai-pipeline-box">
-              <small>BEISPIELABLAUF</small>
+              <small>EXAMPLE FLOW</small>
               <ol class="ai-demo-stages" id="aiDemoStages">
-                <li class="done">✓ Anfrage</li>
-                <li class="done">✓ Planentwurf</li>
-                <li class="done">✓ Rechte prüfen</li>
-                <li class="done">✓ Freigabe</li>
+                <li class="done">✓ Request</li>
+                <li class="done">✓ Draft plan</li>
+                <li class="done">✓ Check permissions</li>
+                <li class="done">✓ Approval</li>
               </ol>
             </div>
           </div>
@@ -139,12 +139,12 @@
           <div class="ai-demo-card ai-demo-preview">
             <div class="ai-preview-head">
               <div>
-                <small>PRÜFBARER SERVER-PLAN</small>
+                <small>REVIEWABLE SERVER PLAN</small>
                 <h3 id="aiDemoTitle">Gaming Community Blueprint</h3>
               </div>
               <div class="ai-preview-badges" id="aiDemoCounts">
-                <span>5 Rollen</span>
-                <span>3 Kategorien</span>
+                <span>5 Roles</span>
+                <span>3 Categories</span>
               </div>
             </div>
             <div class="ai-preview-columns">
@@ -154,7 +154,7 @@
               </div>
               <div class="ai-preview-right">
                 <div>
-                  <p class="ai-col-label">ROLLEN-HIERARCHIE</p>
+                  <p class="ai-col-label">ROLE HIERARCHY</p>
                   <div id="aiDemoRoles" class="ai-role-chips"></div>
                 </div>
                 <div class="ai-safety-box">
@@ -166,7 +166,7 @@
           </div>
         </div>
 
-        <p class="ai-muted">Die Vorschau ist ein Beispiel und keine Live-Erstellung. RuleMaster erstellt nur den geprüften Plan und erst nach deiner Bestätigung.</p>
+        <p class="ai-muted">This preview is an example, not a live build. RuleMaster only creates the reviewed plan, and only after your confirmation.</p>
 
         <div class="ai-pillars">
           <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">??</span><span class="feature-number">/05</span></div><h3>Logging &amp; Stats</h3><p class="feature-tagline">Nothing slips through.</p><p>Dedicated event logs, member info, and clear server statistics.</p></article>
@@ -227,18 +227,18 @@
       const blueprints = {
         gaming: {
           title: "Gaming Community Blueprint",
-          prompt: "„Erstelle einen Gaming-Server mit LFG-Kanälen, einem tournament area und privaten Team-Kanälen.“",
+          prompt: ""Create a gaming server with LFG channels, a tournament area, and private team channels."",
           roles: ["Admin", "Moderator", "Tournament Host", "Verified Gamer", "Member"],
           categories: [
             { name: "INFO & START", channels: ["# welcome", "# rules-and-info", "# announcements"] },
             { name: "COMMUNITY & LFG", channels: ["# general-chat", "# looking-for-group", "🔊 Squad Voice #1"] },
             { name: "SUPPORT & MODERATION", channels: ["# ticket-panel", "# mod-logs"] }
           ],
-          safety: "@everyone: Info-Kanäle nur lesbar; Team-Bereich privat. Konflikte einzeln auswählen."
+          safety: "@everyone: info channels read-only; team area private. Review conflicts one by one."
         },
         roblox: {
           title: "Roblox Studio Blueprint",
-          prompt: "„Baue einen Roblox-Dev-Server mit Skripting-Hilfe, Showcase, Tester-Rollen und Support.“",
+          prompt: ""Baue einen Roblox-Dev-Server mit Skripting-Hilfe, Showcase, Tester-Rollen und Support."",
           roles: ["Lead Dev", "Scripter", "3D Builder", "QA Tester", "Community"],
           categories: [
             { name: "STUDIO HQ", channels: ["# dev-updates", "# sneak-peeks"] },
@@ -248,7 +248,7 @@
         },
         creator: {
           title: "Creator Hub Blueprint",
-          prompt: "„Ein Creator-Server für YouTube & Twitch mit Live-Alerts, Clips, Events und VIP-Bereich.“",
+          prompt: ""Ein Creator-Server für YouTube & Twitch mit Live-Alerts, Clips, Events und VIP-Bereich."",
           roles: ["Creator", "Mod Team", "VIP", "Subscriber", "Viewer"],
           categories: [
             { name: "STREAM & NEWS", channels: ["# live-alerts", "# upload-feed"] },
