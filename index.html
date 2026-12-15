@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0d10">
   <title>RuleMaster 2.0 — KI-gestützter Discord Server Builder</title>
-  <meta name="description" content="Plane Discord-Rollen, Kategorien und Kanäle mit RuleMaster. Prüfe den Plan und bestätige, bevor Änderungen vorgenommen werden.">
+  <meta name="description" content="Plan Discord roles, categories, and channels with RuleMaster. Review the plan and confirm before changes are made.">
   <meta property="og:title" content="RuleMaster 2.0 — KI-gestützter Discord Server Builder">
-  <meta property="og:description" content="Beschreibe deinen Discord-Server, prüfe den Plan und bestätige ihn vor der Erstellung.">
+  <meta property="og:description" content="Describe your Discord server, review the plan, and confirm it before creation.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,10 +88,10 @@
     <!-- SOCIAL PROOF -->
     <section class="social-proof">
       <div class="proof-container">
-        <div class="stat-item"><strong>Rollen</strong><span>mit passenden Rechten</span></div>
-        <div class="stat-item"><strong>Kanäle</strong><span>klar nach Kategorien geordnet</span></div>
-        <div class="stat-item"><strong>Konflikte</strong><span>einzeln prüfen und auswählen</span></div>
-        <div class="stat-item"><strong>Freigabe</strong><span>vor jeder Erstellung</span></div>
+        <div class="stat-item"><strong>Roles</strong><span>with the right permissions</span></div>
+        <div class="stat-item"><strong>Channels</strong><span>clearly organized by category</span></div>
+        <div class="stat-item"><strong>Conflicts</strong><span>review and choose one by one</span></div>
+        <div class="stat-item"><strong>Approval</strong><span>before anything is created</span></div>
       </div>
     </section>
 
@@ -102,7 +102,7 @@
         <div class="ai-showcase-head">
           <div>
             <p class="eyebrow eyebrow-accent">✦ AI-POWERED SERVER PLANNING</p>
-            <h2>Beschreib deinen Server. <span class="gradient-text">Unsere KI baut ihn.</span></h2>
+            <h2>Describe your server. <span class="gradient-text">Our AI builds it.</span></h2>
             <p class="ai-showcase-lead">
               Describe your community. RuleMaster plans roles, categories, channels, and permissions. Existing name conflicts are shown one by one; nothing is created until you confirm.
             </p>
@@ -114,7 +114,7 @@
           <div class="ai-demo-card">
             <div class="ai-demo-top">
               <span>1. CHOOSE A SERVER IDEA</span>
-              <span class="ai-pill-success">DE &amp; EN</span>
+              <span class="ai-pill-success">EN</span>
             </div>
             <div class="ai-preset-row" id="aiPresetRow">
               <button type="button" class="ai-preset-btn active" data-preset="gaming">Gaming Community</button>
@@ -149,7 +149,7 @@
             </div>
             <div class="ai-preview-columns">
               <div>
-                <p class="ai-col-label">KATEGORIEN &amp; KANÄLE</p>
+                <p class="ai-col-label">CATEGORIES &amp; CHANNELS</p>
                 <div id="aiDemoCategories" class="ai-cat-stack"></div>
               </div>
               <div class="ai-preview-right">
@@ -158,8 +158,8 @@
                   <div id="aiDemoRoles" class="ai-role-chips"></div>
                 </div>
                 <div class="ai-safety-box">
-                  <strong>🛡 Berechtigungs- &amp; Konfliktschutz</strong>
-                  <p id="aiDemoSafety">@everyone: Info-Kanäle nur lesbar; Team-Bereich privat. Konflikte werden einzeln zur Auswahl gestellt.</p>
+                  <strong>🛡 Permission &amp; conflict safety</strong>
+                  <p id="aiDemoSafety">@everyone: info channels read-only; team area private. Conflicts are shown one by one for review.</p>
                 </div>
               </div>
             </div>
@@ -244,7 +244,7 @@
             { name: "STUDIO HQ", channels: ["# dev-updates", "# sneak-peeks"] },
             { name: "DEVELOPMENT", channels: ["# luau-help", "# bug-reports", "🔊 Dev Standup"] }
           ],
-          safety: "@everyone: Studio-Updates nur lesbar; Tester-Bereich rollengeschützt. Konflikte einzeln auswählen."
+          safety: "@everyone: studio updates read-only; tester area role-protected. Review conflicts one by one."
         },
         creator: {
           title: "Creator Hub Blueprint",
@@ -254,7 +254,7 @@
             { name: "STREAM & NEWS", channels: ["# live-alerts", "# upload-feed"] },
             { name: "HANGOUT", channels: ["# chat-lounge", "# clips-und-memes", "🔊 Community Stage"] }
           ],
-          safety: "@everyone: News-Kanäle nur lesbar; VIP-Bereich privat. Konflikte einzeln auswählen."
+          safety: "@everyone: news channels read-only; VIP area private. Review conflicts one by one."
         }
       };
 
@@ -285,7 +285,7 @@
 
         titleEl.textContent = bp.title;
         promptEl.textContent = bp.prompt;
-        countsEl.innerHTML = `<span>${bp.roles.length} Rollen</span><span>${bp.categories.length} Kategorien</span>`;
+        countsEl.innerHTML = `<span>${bp.roles.length} Roles</span><span>${bp.categories.length} Categories</span>`;
         catsEl.innerHTML = bp.categories.map((c) => `
           <div class="ai-cat-box">
             <strong>${c.name}</strong>
