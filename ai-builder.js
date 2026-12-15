@@ -207,11 +207,12 @@ if (typeof aiActiveChatId === "undefined") globalThis.aiActiveChatId = "";
 function isChatMessage(text) {
     const raw = String(text || "").trim().toLowerCase();
     if (!raw) return false;
+    if (raw.startsWith("{") && raw.includes("\"roles\"")) return false; // direct plan JSON
     const unsupportedIntent = /(ban|kick|timeout|mute everyone|nuke|raid|dm|direct message|send message|mass message|browse|search the internet|google|play music|join voice|generate image|draw|hack|token|password|selfbot)/i;
     const buildIntent = /(server|role|channel|category|permission|overwrite|ticket|discord|setup|build|create|make|fix|plan|add|remove|rename|moderator|admin|staff|welcome|rules|announcement|forum|stage|voice channel|text channel)/i;
     if (unsupportedIntent.test(raw)) return true;
     if (buildIntent.test(raw)) return false;
-    const chatIntent = /^(hi|hello|hey|yo|sup|hallo|moin|servus|heyho|thanks|thank you|danke|ok|okay|cool|nice|what can you do|what do you do|who are you|help|how does this work|was kannst du|wer bist du|hilfe|wie funktioniert)/i;
+    const chatIntent = /^(hi|hello|hey|yo|sup|hallo|moin|servus|heyho|thanks|thank you|danke|ok|okay|cool|nice|yes|no|what can you do|what do you do|who are you|help|how does this work|was kannst du|wer bist du|hilfe|wie funktioniert|ja|nein)/i;
     if (chatIntent.test(raw)) return true;
     return raw.length <= 80;
 }
@@ -587,6 +588,20 @@ async function submitAiMessage(event) {
     submit.disabled = true;
     try {
         const guildPath = `/api/servers/${encodeURIComponent(guildId)}/ai`;
+        const confirmIntent = /^(yes|y|yeah|yep|sure|ok|okay|confirm|apply|do it|go ahead|ja|jep|klar|mach|anwenden|bestätigen)$/i.test(text.trim());
+        if (confirmIntent && aiCurrentPlan) {
+            addAiMessage("assistant", aiUiLanguage === "de" ? "Alles klar — ich bestätige den aktuellen Plan." : "Okay — confirming the current plan.");
+            input.disabled = false;
+            submit.disabled = false;
+            await confirmAiPlan();
+            return;
+        }
+        if (confirmIntent && !aiCurrentPlan) {
+            addAiMessage("assistant", aiUiLanguage === "de" ? "Es gibt gerade keinen Plan zum Bestätigen. Bitte erstelle zuerst einen Plan oder nutze den Bestätigen-Button." : "There is no plan to confirm right now. Please create a plan first, or use the Confirm button when a plan preview is shown.");
+            input.disabled = false;
+            submit.disabled = false;
+            return;
+        }
         if (!revisingPlan && aiClarificationRound === 0 && isChatMessage(text)) {
             renderAiActivity("connecting");
             const chat = await apiFetch(`${guildPath}/chat`, {
