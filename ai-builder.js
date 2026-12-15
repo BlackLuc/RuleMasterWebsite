@@ -833,16 +833,27 @@ async function createFixPlanFromSuggestions() {
     if (roleNames.length) contextLines.push(`Existing roles: ${roleNames.join(", ")}`);
     if (categoryNames.length) contextLines.push(`Existing categories: ${categoryNames.join(", ")}`);
     if (channelNames.length) contextLines.push(`Existing channels: ${channelNames.join(", ")}`);
+    const selectedDetails = (aiAnalysisResult?.recommendations || [])
+        .map(normalizeRecommendation)
+        .filter((rec) => aiAcceptedRecommendations.some((item) => item.id === rec.id));
+    const recLines = (selectedDetails.length ? selectedDetails : aiAcceptedRecommendations).map((item) => {
+        const target = item.target ? ` Target: ${item.target}.` : "";
+        const reason = item.reason ? ` Reason: ${item.reason}` : (item.text ? ` ${item.text}` : "");
+        return `- ${item.text || item.reason || "Recommendation"}${target}${reason}`;
+    });
+    const targets = [...new Set(selectedDetails.map((r) => r.target).filter(Boolean))];
     const prompt = [
-        "This is an existing Discord server. Create a safe fix plan (not a brand-new server).",
-        "Only make the minimum changes needed for the accepted recommendations below.",
-        "Do not delete or recreate existing channels/categories/roles unless absolutely necessary. Prefer permission/overwrite edits.",
-        "Keep the current structure and names unless a recommendation requires a change. Use least privilege.",
+        "This is an existing Discord server. Create a safe MINIMAL fix plan (not a new server).",
+        "Only include the specific roles/channels/categories that must change for the accepted recommendations.",
+        "Do NOT add unrelated roles/categories/channels. Do NOT rebuild the whole server.",
+        "Do not delete or recreate existing items unless absolutely necessary. Prefer permission/overwrite edits by matching existing names.",
+        "Use least privilege. Keep existing names/structure.",
+        targets.length ? `Only change these targets if possible: ${targets.join(", ")}.` : "",
         ...contextLines,
         "",
         "Accepted recommendations:",
-        ...aiAcceptedRecommendations.map((item) => `- ${item.text}`)
-    ].join("\n");
+        ...recLines
+    ].filter(Boolean).join("\n");
     if (input) {
         input.value = prompt;
         input.focus();
