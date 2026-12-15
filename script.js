@@ -25,6 +25,9 @@ let aiConversation = [];
 let aiDraftContext = [];
 let aiClarificationRound = 0;
 let aiUiLanguage = localStorage.getItem("rulemaster_ai_language") === "de" ? "de" : "en";
+let aiSelectedStyle = localStorage.getItem("rulemaster_ai_style") || "clean";
+let aiAcceptedRecommendations = [];
+let aiAnalysisResult = null;
 
 function setDirty(val) {
     isDirty = !!val;
@@ -281,6 +284,8 @@ async function selectServer(server) {
         aiConversation = [];
         aiDraftContext = [];
         aiClarificationRound = 0;
+        aiAcceptedRecommendations = [];
+        aiAnalysisResult = null;
     }
     selectedServer = server;
     renderServers();

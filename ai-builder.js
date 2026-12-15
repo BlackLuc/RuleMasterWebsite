@@ -64,7 +64,27 @@ const aiBuilderCopy = {
         cancelled: "Plan verworfen. Es wurde nichts erstellt.",
         selectServer: "Server auswählen",
         selected: "Server",
-        pending: "Vorschau läuft in 10 Minuten ab."
+        pending: "Vorschau läuft in 10 Minuten ab.",
+        analyze: "Server analysieren",
+        analyzing: "Analysiere Serverstruktur …",
+        analysisSummary: "Zusammenfassung",
+        findings: "Befunde",
+        recommendations: "Empfehlungen",
+        severity: { high: "Hoch", medium: "Mittel", low: "Niedrig", info: "Info" },
+        useSuggestion: "Vorschlag übernehmen",
+        suggestionAdded: "Vorschlag hinzugefügt",
+        clearSuggestions: "Vorschläge leeren",
+        styleLabel: "Server-Stil",
+        styleHint: "Beeinflusst Analyse und Plan-Vorschläge.",
+        styles: {
+            clean: { name: "Clean", description: "Klar, minimal und übersichtlich." },
+            studio: { name: "Studio", description: "Strukturiert für Teams, Projekte und Produktion." },
+            community: { name: "Community", description: "Offen und einladend für Mitglieder und Diskussionen." },
+            support: { name: "Support", description: "Fokussiert auf Hilfe, Tickets und klare Abläufe." }
+        },
+        noAnalysis: "Noch keine Analyse. Beschreibe deinen Server und starte die Analyse.",
+        analysisError: "Analyse fehlgeschlagen: ",
+        recommendedChanges: "Empfohlene Änderungen zum Übernehmen:"
     },
     en: {
         title: "AI Server Builder",
@@ -131,9 +151,37 @@ const aiBuilderCopy = {
         cancelled: "Plan discarded. Nothing was created.",
         selectServer: "Select a server",
         selected: "Server",
-        pending: "Preview expires in 10 minutes."
+        pending: "Preview expires in 10 minutes.",
+        analyze: "Analyze server",
+        analyzing: "Analyzing server structure…",
+        analysisSummary: "Summary",
+        findings: "Findings",
+        recommendations: "Recommendations",
+        severity: { high: "High", medium: "Medium", low: "Low", info: "Info" },
+        useSuggestion: "Use this suggestion",
+        suggestionAdded: "Suggestion added",
+        clearSuggestions: "Clear suggestions",
+        styleLabel: "Server style",
+        styleHint: "Influences analysis and plan suggestions.",
+        styles: {
+            clean: { name: "Clean", description: "Clear, minimal, and easy to scan." },
+            studio: { name: "Studio", description: "Structured for teams, projects, and production." },
+            community: { name: "Community", description: "Open and welcoming for members and discussion." },
+            support: { name: "Support", description: "Focused on help, tickets, and clear workflows." }
+        },
+        noAnalysis: "No analysis yet. Describe your server and run an analysis.",
+        analysisError: "Analysis failed: ",
+        recommendedChanges: "Recommended changes to include:"
     }
 };
+
+let aiUiLanguage = localStorage.getItem("rulemaster_ai_language") || "en";
+let aiConversation = [];
+let aiPendingPlan = null;
+let aiPendingPlanId = "";
+let aiSelectedStyle = localStorage.getItem("rulemaster_ai_style") || "clean";
+let aiAcceptedRecommendations = [];
+let aiAnalysisResult = null;
 
 function getAiBuilderCopy() {
     return aiBuilderCopy[aiUiLanguage] || aiBuilderCopy.en;
@@ -169,25 +217,27 @@ function renderAiActivity(stage) {
     const steps = document.getElementById("aiSteps");
     if (!activity || !steps) return;
     const copy = getAiBuilderCopy();
-    const stages = ["connecting", "generating", "clarifying", "validating"];
+    const isAnalyze = stage === "analyzing" || stage === "analysis_connecting";
+    const stages = isAnalyze ? ["connecting", "analyzing"] : ["connecting", "generating", "clarifying", "validating"];
     const labels = {
         connecting: copy.connecting,
         generating: copy.generating,
         clarifying: copy.clarifying,
         validating: copy.validating,
         applying: copy.applying,
-        creating: copy.creating
+        creating: copy.creating,
+        analyzing: copy.analyzing
     };
-    const activeIndex = stages.indexOf(stage);
-    const completeCount = ["ready", "applying", "creating", "completed"].includes(stage)
+    const activeIndex = stages.indexOf(stage === "analysis_connecting" ? "connecting" : stage);
+    const completeCount = ["ready", "applying", "creating", "completed", "analysis_ready"].includes(stage)
         ? stages.length
         : Math.max(activeIndex, 0);
-    activity.textContent = labels[stage] || copy.working;
+    activity.textContent = labels[stage === "analysis_connecting" ? "connecting" : stage] || copy.working;
     activity.hidden = false;
     steps.hidden = false;
     steps.innerHTML = stages.map((name, index) => `
-        <li class="${index < completeCount ? "done" : ""} ${name === stage ? "active" : ""}">
-            ${escapeHtml(labels[name])}
+        <li class="${index < completeCount ? "done" : ""} ${name === (stage === "analysis_connecting" ? "connecting" : stage) ? "active" : ""}">
+            ${escapeHtml(labels[name] || name)}
         </li>`).join("");
 }
 
@@ -313,11 +363,14 @@ async function submitAiMessage(event) {
     const input = document.getElementById("aiInput");
     const submit = document.getElementById("aiSubmit");
     const language = document.getElementById("aiLanguage")?.value || "en";
+    const style = document.getElementById("aiStyle")?.value || getSelectedStyle();
     const text = input?.value.trim();
     if (!text || !submit) return;
 
     aiUiLanguage = language;
     localStorage.setItem("rulemaster_ai_language", aiUiLanguage);
+    aiSelectedStyle = style;
+    localStorage.setItem("rulemaster_ai_style", getSelectedStyle());
     const copy = getAiBuilderCopy();
     const guildId = selectedServer.id;
     const revisingPlan = Boolean(aiCurrentPlan);
@@ -327,12 +380,18 @@ async function submitAiMessage(event) {
             ...aiDraftContext.filter((turn) => turn.role === "user"),
             { role: "user", text }
         ];
-    const description = draftTurns
+    let description = draftTurns
         ? draftTurns.map((turn, index) => {
             if (index === 0) return `Original server request:\n${turn.text}`;
             return `Additional user requirements:\n${turn.text}`;
         }).join("\n\n")
         : "";
+    if (!revisingPlan && aiAcceptedRecommendations.length > 0) {
+        const acceptedBlock = aiAcceptedRecommendations
+            .map((item) => `- ${item.text}`)
+            .join("\n");
+        description = [description, `${copy.recommendedChanges}\n${acceptedBlock}`].filter(Boolean).join("\n\n");
+    }
     if (description.length > 8000) {
         addAiMessage("assistant", copy.contextTooLong);
         return;
@@ -350,7 +409,7 @@ async function submitAiMessage(event) {
         const result = revisingPlan
             ? await startAiJob(
                 `${guildPath}/plans/${encodeURIComponent(aiCurrentPlan.planId)}/changes`,
-                { changes: text, language },
+                { changes: text, language, style: getSelectedStyle() },
                 "generating",
                 guildId
             )
@@ -359,6 +418,7 @@ async function submitAiMessage(event) {
                 {
                     description,
                     language,
+                    style: getSelectedStyle(),
                     clarification_round: aiClarificationRound
                 },
                 "connecting",
@@ -482,6 +542,215 @@ async function cancelAiPlan() {
     }
 }
 
+function getSelectedStyle() {
+    const allowed = ["clean", "studio", "community", "support"];
+    return allowed.includes(aiSelectedStyle) ? aiSelectedStyle : "clean";
+}
+
+function setStyle(style) {
+    const allowed = ["clean", "studio", "community", "support"];
+    aiSelectedStyle = allowed.includes(style) ? style : "clean";
+    localStorage.setItem("rulemaster_ai_style", aiSelectedStyle);
+    const input = document.getElementById("aiInput");
+    const previousText = input?.value || "";
+    renderAiBuilder();
+    const nextInput = document.getElementById("aiInput");
+    if (nextInput && previousText) {
+        nextInput.value = previousText;
+        nextInput.focus();
+    }
+}
+
+function toggleRecommendation(id) {
+    const index = aiAcceptedRecommendations.findIndex((item) => item.id === id);
+    if (index >= 0) {
+        aiAcceptedRecommendations.splice(index, 1);
+    } else {
+        const recommendation = (aiAnalysisResult?.recommendations || [])
+            .map((item, itemIndex) => normalizeRecommendation(item, itemIndex))
+            .find((item) => item.id === id);
+        if (recommendation) {
+            aiAcceptedRecommendations.push({ id: recommendation.id, text: recommendation.text });
+        }
+    }
+    renderAiAnalysis(aiAnalysisResult);
+}
+
+function clearRecommendations() {
+    aiAcceptedRecommendations = [];
+    renderAiAnalysis(aiAnalysisResult);
+}
+
+function normalizeRecommendation(item, index) {
+    const text = String(item?.text || item?.title || item?.recommendation || "").trim();
+    const id = String(item?.id || `rec-${index}-${text.toLowerCase().slice(0, 24).replace(/[^a-z0-9]+/g, "-")}`);
+    return {
+        id,
+        text,
+        reason: String(item?.reason || ""),
+        risk: String(item?.risk || ""),
+        target: String(item?.target || "")
+    };
+}
+
+function renderAiAnalysis(result) {
+    const panel = document.getElementById("aiAnalysisPanel");
+    if (!panel) return;
+    const copy = getAiBuilderCopy();
+    aiAnalysisResult = result || null;
+    if (!result) {
+        panel.innerHTML = `<p class="ai-muted">${escapeHtml(copy.noAnalysis)}</p>`;
+        return;
+    }
+
+    const findings = Array.isArray(result.findings) ? result.findings : [];
+    const recommendations = Array.isArray(result.recommendations) ? result.recommendations.map(normalizeRecommendation) : [];
+    const styleOptions = Array.isArray(result.styleOptions) ? result.styleOptions : [];
+    const acceptedIds = new Set(aiAcceptedRecommendations.map((item) => item.id));
+
+    const findingsHtml = findings.length
+        ? `<ul class="ai-analysis-list">${findings.map((finding) => {
+            const severity = String(finding?.severity || "info").toLowerCase();
+            const severityLabel = copy.severity?.[severity] || copy.severity?.info || severity;
+            const severityClass = ["high", "medium", "low", "info"].includes(severity) ? severity : "info";
+            return `
+                <li class="ai-analysis-item">
+                    <div class="ai-analysis-item-head">
+                        <strong>${escapeHtml(finding?.title || "")}</strong>
+                        <span class="ai-severity ai-severity-${severityClass}">${escapeHtml(severityLabel)}</span>
+                    </div>
+                    ${finding?.evidence ? `<p class="ai-muted">${escapeHtml(finding.evidence)}</p>` : ""}
+                </li>`;
+        }).join("")}</ul>`
+        : `<p class="ai-muted">—</p>`;
+
+    const recommendationsHtml = recommendations.length
+        ? `<ul class="ai-analysis-list">${recommendations.map((recommendation) => {
+            const accepted = acceptedIds.has(recommendation.id);
+            const meta = [recommendation.target ? `Target: ${recommendation.target}` : "", recommendation.risk ? `Risk: ${recommendation.risk}` : ""]
+                .filter(Boolean).join(" • ");
+            return `
+                <li class="ai-analysis-item ai-recommendation ${accepted ? "is-accepted" : ""}">
+                    <div class="ai-analysis-item-head">
+                        <strong>${escapeHtml(recommendation.text || "")}</strong>
+                    </div>
+                    ${recommendation.reason ? `<p class="ai-muted">${escapeHtml(recommendation.reason)}</p>` : ""}
+                    ${meta ? `<p class="ai-muted">${escapeHtml(meta)}</p>` : ""}
+                    <div class="ai-recommendation-actions">
+                        <button type="button" class="btn btn-ghost ai-rec-toggle" data-rec-id="${escapeHtml(recommendation.id)}">${escapeHtml(accepted ? copy.suggestionAdded : copy.useSuggestion)}</button>
+                    </div>
+                </li>`;
+        }).join("")}</ul>`
+        : `<p class="ai-muted">—</p>`;
+
+    const styleOptionsHtml = styleOptions.length
+        ? `<div class="ai-style-options">${styleOptions.map((option) => {
+            const key = String(option?.style || option?.key || option?.id || "").toLowerCase();
+            const selected = key && key === getSelectedStyle();
+            const title = option?.title || copy.styles?.[key]?.name || key || "";
+            const description = option?.description || copy.styles?.[key]?.description || "";
+            return `
+                <div class="ai-analysis-item ai-style-option ${selected ? "is-selected" : ""}">
+                    <div class="ai-analysis-item-head">
+                        <strong>${escapeHtml(title)}</strong>
+                        ${selected ? `<span class="ai-muted">${escapeHtml("✓")}</span>` : ""}
+                    </div>
+                    ${description ? `<p class="ai-muted">${escapeHtml(description)}</p>` : ""}
+                    ${key ? `<div class="ai-recommendation-actions"><button type="button" class="btn btn-ghost ai-style-pick" data-style-pick="${escapeHtml(key)}">${escapeHtml(copy.styleLabel)}</button></div>` : ""}
+                </div>`;
+        }).join("")}</div>`
+        : "";
+
+    panel.innerHTML = `
+        <div class="ai-analysis-header">
+            <h3>${escapeHtml(copy.analysisSummary)}</h3>
+            ${aiAcceptedRecommendations.length ? `<button type="button" class="btn btn-ghost" id="aiClearRecommendations">${escapeHtml(copy.clearSuggestions)}</button>` : ""}
+        </div>
+        <div class="ai-analysis-summary">
+            <p>${escapeHtml(result.summary || copy.noAnalysis)}</p>
+        </div>
+        <div class="ai-analysis-block">
+            <h4>${escapeHtml(copy.findings)}</h4>
+            ${findingsHtml}
+        </div>
+        <div class="ai-analysis-block">
+            <h4>${escapeHtml(copy.recommendations)}</h4>
+            ${recommendationsHtml}
+        </div>
+        ${styleOptionsHtml ? `<div class="ai-analysis-block"><h4>${escapeHtml(copy.styleLabel)}</h4>${styleOptionsHtml}</div>` : ""}`;
+
+    panel.querySelectorAll("[data-rec-id]").forEach((button) => {
+        button.addEventListener("click", () => toggleRecommendation(button.dataset.recId));
+    });
+    panel.querySelectorAll("[data-style-pick]").forEach((button) => {
+        button.addEventListener("click", () => setStyle(button.dataset.stylePick));
+    });
+    panel.querySelector("#aiClearRecommendations")?.addEventListener("click", clearRecommendations);
+}
+
+async function pollAiAnalyzeJob(jobId, guildId) {
+    while (true) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        const task = await apiFetch(`/api/servers/${encodeURIComponent(guildId)}/ai/analyze/jobs/${encodeURIComponent(jobId)}`);
+        const stage = task.stage === "connecting" ? "analysis_connecting" : (task.stage || "analyzing");
+        renderAiActivity(stage);
+        if (task.status === "completed") return task.result;
+        if (task.status === "failed") throw new Error(task.error || "The AI analysis task failed.");
+    }
+}
+
+async function analyzeAiServer() {
+    if (!selectedServer || !selectedServer.botInServer) return;
+    const copy = getAiBuilderCopy();
+    const guildId = selectedServer.id;
+    const input = document.getElementById("aiInput");
+    const analyzeButton = document.getElementById("aiAnalyze");
+    const submit = document.getElementById("aiSubmit");
+    const language = document.getElementById("aiLanguage")?.value || aiUiLanguage;
+    const style = document.getElementById("aiStyle")?.value || getSelectedStyle();
+    const text = input?.value.trim() || "";
+    const accepted = aiAcceptedRecommendations.map((item) => `- ${item.text}`).filter(Boolean);
+    const description = accepted.length
+        ? [text, `${copy.recommendedChanges}\n${accepted.join("\n")}`].filter(Boolean).join("\n\n")
+        : text;
+
+    if (!description) {
+        renderAiAnalysis({ summary: copy.noAnalysis, findings: [], recommendations: [], styleOptions: [] });
+        return;
+    }
+
+    aiUiLanguage = language;
+    localStorage.setItem("rulemaster_ai_language", aiUiLanguage);
+    aiSelectedStyle = style;
+    localStorage.setItem("rulemaster_ai_style", aiSelectedStyle);
+    if (analyzeButton) analyzeButton.disabled = true;
+    if (submit) submit.disabled = true;
+    if (input) input.disabled = true;
+    renderAiActivity("analysis_connecting");
+    try {
+        const started = await apiFetch(`/api/servers/${encodeURIComponent(guildId)}/ai/analyze/jobs`, {
+            method: "POST",
+            body: JSON.stringify({ description, language: aiUiLanguage, style: getSelectedStyle() })
+        });
+        const result = await pollAiAnalyzeJob(started.jobId, guildId);
+        if (selectedServer?.id !== guildId) return;
+        renderAiActivity("analysis_ready");
+        renderAiAnalysis(result || { summary: "", findings: [], recommendations: [], styleOptions: [] });
+    } catch (error) {
+        if (selectedServer?.id === guildId) {
+            renderAiActivity("failed");
+            const panel = document.getElementById("aiAnalysisPanel");
+            if (panel) {
+                panel.innerHTML = `<p class="ai-warning">${escapeHtml(copy.analysisError)}${escapeHtml(error.message || String(error))}</p>`;
+            }
+        }
+    } finally {
+        if (analyzeButton?.isConnected) analyzeButton.disabled = false;
+        if (submit?.isConnected) submit.disabled = false;
+        if (input?.isConnected) input.disabled = false;
+    }
+}
+
 function renderAiBuilder() {
     const copy = getAiBuilderCopy();
     pageTitle.textContent = copy.title;
@@ -503,6 +772,13 @@ function renderAiBuilder() {
         return;
     }
 
+    const selectedStyle = getSelectedStyle();
+    const styleOptions = ["clean", "studio", "community", "support"].map((key) => {
+        const style = copy.styles?.[key] || { name: key, description: "" };
+        const label = style.description ? `${style.name} — ${style.description}` : style.name;
+        return `<option value="${escapeHtml(key)}" ${selectedStyle === key ? "selected" : ""}>${escapeHtml(label)}</option>`;
+    }).join("");
+
     content.innerHTML = `
         <section class="ai-builder" id="aiBuilderRoot">
             <header class="ai-builder-header">
@@ -516,6 +792,7 @@ function renderAiBuilder() {
             <div class="ai-builder-grid">
                 <section class="card ai-chat-panel" aria-label="AI chat">
                     <div class="ai-chat-messages" id="aiMessages" role="log" aria-live="polite"></div>
+                    <section class="ai-analysis" id="aiAnalysisPanel" aria-live="polite"></section>
                     <div class="ai-activity" id="aiActivity" aria-live="polite" hidden></div>
                     <ol class="ai-stage-list" id="aiSteps" hidden></ol>
                     <form id="aiComposer" class="ai-composer" data-skip-dirty>
@@ -526,9 +803,16 @@ function renderAiBuilder() {
                                 <option value="en" ${aiUiLanguage === "en" ? "selected" : ""}>${escapeHtml(copy.english)}</option>
                             </select>
                         </div>
-                        <p class="ai-language-hint">${escapeHtml(copy.languageHint)}</p>
+                        <div class="ai-style-row">
+                            <label for="aiStyle">${escapeHtml(copy.styleLabel)}</label>
+                            <select id="aiStyle">${styleOptions}</select>
+                        </div>
+                        <p class="ai-language-hint">${escapeHtml(copy.styleHint)}</p>
                         <textarea id="aiInput" minlength="1" maxlength="${aiCurrentPlan ? 1000 : 4000}" required placeholder="${escapeHtml(aiCurrentPlan ? copy.change : aiClarificationRound ? copy.answerClarification : copy.ask)}"></textarea>
-                        <button class="btn btn-discord-sm" id="aiSubmit" type="submit">${escapeHtml(aiCurrentPlan ? copy.revise : aiClarificationRound ? copy.continue : copy.start)}</button>
+                        <div class="ai-composer-actions">
+                            <button class="btn btn-ghost" id="aiAnalyze" type="button">${escapeHtml(copy.analyze)}</button>
+                            <button class="btn btn-discord-sm" id="aiSubmit" type="submit">${escapeHtml(aiCurrentPlan ? copy.revise : aiClarificationRound ? copy.continue : copy.start)}</button>
+                        </div>
                     </form>
                 </section>
                 <aside class="card ai-plan-panel" id="aiPlanPanel" aria-label="Plan preview"></aside>
@@ -536,6 +820,7 @@ function renderAiBuilder() {
         </section>`;
 
     renderAiConversation();
+    renderAiAnalysis(aiAnalysisResult);
     if (aiCurrentPlan) renderAiPlan(aiCurrentPlan);
     document.getElementById("aiLanguage")?.addEventListener("change", (event) => {
         const input = document.getElementById("aiInput");
@@ -549,5 +834,9 @@ function renderAiBuilder() {
             nextInput.focus();
         }
     });
+    document.getElementById("aiStyle")?.addEventListener("change", (event) => {
+        setStyle(event.currentTarget.value);
+    });
+    document.getElementById("aiAnalyze")?.addEventListener("click", analyzeAiServer);
     document.getElementById("aiComposer")?.addEventListener("submit", submitAiMessage);
 }
