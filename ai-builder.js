@@ -79,6 +79,10 @@ const aiBuilderCopy = {
         snapshotRoles: "Rollen",
         snapshotCategories: "Kategorien",
         snapshotChannels: "Kanäle",
+        createFixPlan: "Fix-Plan aus Vorschlägen erstellen",
+        saveSetup: "Dieses Setup speichern",
+        savedSetup: "Setup gespeichert. RuleMaster nutzt es als Referenz.",
+        saveSetupError: "Setup konnte nicht gespeichert werden: ",
         styleLabel: "Server-Stil",
         styleHint: "Beeinflusst Analyse und Plan-Vorschläge.",
         styles: {
@@ -171,6 +175,10 @@ const aiBuilderCopy = {
         snapshotRoles: "Roles",
         snapshotCategories: "Categories",
         snapshotChannels: "Channels",
+        createFixPlan: "Create fix plan from selected suggestions",
+        saveSetup: "Save this setup as a good example",
+        savedSetup: "Setup saved. RuleMaster will use it as a reference.",
+        saveSetupError: "Could not save setup: ",
         styleLabel: "Server style",
         styleHint: "Influences analysis and plan suggestions.",
         styles: {
@@ -192,6 +200,7 @@ if (typeof aiUiLanguage === "undefined") globalThis.aiUiLanguage = localStorage.
 if (typeof aiSelectedStyle === "undefined") globalThis.aiSelectedStyle = localStorage.getItem("rulemaster_ai_style") || "clean";
 if (typeof aiAcceptedRecommendations === "undefined") globalThis.aiAcceptedRecommendations = [];
 if (typeof aiAnalysisResult === "undefined") globalThis.aiAnalysisResult = null;
+if (typeof aiLastApplied === "undefined") globalThis.aiLastApplied = null;
 
 function getAiBuilderCopy() {
     return aiBuilderCopy[aiUiLanguage] || aiBuilderCopy.en;
@@ -500,11 +509,35 @@ async function confirmAiPlan() {
             guildId
         );
         if (selectedServer?.id === guildId && aiCurrentPlan?.planId === planId) {
+            const appliedPlan = aiCurrentPlan?.plan || null;
+            const appliedDescription = (aiDraftContext || []).map((item) => String(item || "").trim()).filter(Boolean).join("\n\n").slice(0, 8000)
+                || "Applied server setup";
+            aiLastApplied = {
+                guildId,
+                description: appliedDescription,
+                plan: appliedPlan,
+                language: aiUiLanguage,
+                style: getSelectedStyle(),
+                acceptedRecommendations: aiAcceptedRecommendations.map((item) => item.text)
+            };
             aiCurrentPlan = null;
             aiDraftContext = [];
             aiClarificationRound = 0;
-            document.getElementById("aiPlanPanel")?.replaceChildren();
+            const panel = document.getElementById("aiPlanPanel");
+            panel?.replaceChildren();
             addAiMessage("assistant", copy.created(result.created));
+            if (panel && appliedPlan) {
+                const wrap = document.createElement("div");
+                wrap.className = "ai-plan-actions";
+                const saveBtn = document.createElement("button");
+                saveBtn.type = "button";
+                saveBtn.className = "btn btn-ghost";
+                saveBtn.id = "aiSaveSetup";
+                saveBtn.textContent = copy.saveSetup;
+                saveBtn.addEventListener("click", saveAppliedSetup);
+                wrap.appendChild(saveBtn);
+                panel.appendChild(wrap);
+            }
         }
     } catch (error) {
         if (selectedServer?.id === guildId && aiCurrentPlan?.planId === planId) {
@@ -516,6 +549,35 @@ async function confirmAiPlan() {
         }
         if (confirmButton) confirmButton.disabled = false;
         if (cancelButton) cancelButton.disabled = false;
+    }
+}
+
+async function saveAppliedSetup() {
+    const copy = getAiBuilderCopy();
+    if (!selectedServer?.id || !aiLastApplied?.plan) return;
+    const button = document.getElementById("aiSaveSetup");
+    if (button) button.disabled = true;
+    try {
+        await apiFetch(`/api/servers/${encodeURIComponent(selectedServer.id)}/ai/learn`, {
+            method: "POST",
+            body: JSON.stringify({
+                description: aiLastApplied.description,
+                plan: aiLastApplied.plan,
+                language: aiLastApplied.language || aiUiLanguage,
+                style: aiLastApplied.style || getSelectedStyle(),
+                rating: 5,
+                acceptedRecommendations: aiLastApplied.acceptedRecommendations || [],
+                preferences: {
+                    language: aiLastApplied.language || aiUiLanguage,
+                    style: aiLastApplied.style || getSelectedStyle()
+                }
+            })
+        });
+        addAiMessage("assistant", copy.savedSetup);
+        if (button) button.textContent = "✓";
+    } catch (error) {
+        addAiMessage("assistant", `${copy.saveSetupError}${error.message || error}`);
+        if (button) button.disabled = false;
     }
 }
 
@@ -614,15 +676,19 @@ function renderAiSnapshot(snapshot) {
         ? `<ul class="ai-analysis-list">${items.map((item) => `<li class="ai-analysis-item"><strong>${escapeHtml(formatter(item))}</strong></li>`).join("")}</ul>`
         : `<p class="ai-muted">-</p>`;
     const roleLabel = (role) => {
-        const perms = Array.isArray(role?.permissions) ? role.permissions.length : 0;
-        return `${role?.name || "Unnamed role"}${perms ? ` (${perms} perms)` : ""}`;
+        const perms = Array.isArray(role?.permissions) ? role.permissions : [];
+        const risky = perms.filter((p) => ["Administrator","ManageGuild","ManageRoles","ManageChannels","ManageWebhooks","BanMembers","KickMembers","MentionEveryone"].includes(p));
+        const riskNote = risky.length ? ` ⚠ ${risky.slice(0,4).join(", ")}${risky.length > 4 ? "…" : ""}` : "";
+        return `${role?.name || "Unnamed role"}${perms.length ? ` (${perms.length} perms)` : ""}${riskNote}`;
     };
     const categoryLabel = (category) => category?.name || "Unnamed category";
     const channelLabel = (channel) => {
         const type = channel?.type ? ` [${channel.type}]` : "";
         const categoryName = channel?.categoryId ? categoryNames.get(channel.categoryId) : "";
         const cat = categoryName ? ` — ${categoryName}` : "";
-        return `#${channel?.name || "unnamed"}${type}${cat}`;
+        const overwrites = Array.isArray(channel?.overwrites) ? channel.overwrites.length : 0;
+        const ow = overwrites ? ` (${overwrites} overwrite${overwrites === 1 ? "" : "s"})` : "";
+        return `#${channel?.name || "unnamed"}${type}${cat}${ow}`;
     };
     return `
         <details class="ai-analysis-block ai-snapshot-block">
@@ -714,7 +780,10 @@ function renderAiAnalysis(result) {
     panel.innerHTML = `
         <div class="ai-analysis-header">
             <h3>${escapeHtml(copy.analysisSummary)}</h3>
-            ${aiAcceptedRecommendations.length ? `<button type="button" class="btn btn-ghost" id="aiClearRecommendations">${escapeHtml(copy.clearSuggestions)}</button>` : ""}
+            <div class="ai-recommendation-actions">
+                ${aiAcceptedRecommendations.length ? `<button type="button" class="btn btn-ghost" id="aiCreateFixPlan">${escapeHtml(copy.createFixPlan)}</button>` : ""}
+                ${aiAcceptedRecommendations.length ? `<button type="button" class="btn btn-ghost" id="aiClearRecommendations">${escapeHtml(copy.clearSuggestions)}</button>` : ""}
+            </div>
         </div>
         <div class="ai-analysis-summary">
             <p>${escapeHtml(result.summary || copy.noAnalysis)}</p>
@@ -737,6 +806,7 @@ function renderAiAnalysis(result) {
         button.addEventListener("click", () => setStyle(button.dataset.stylePick));
     });
     panel.querySelector("#aiClearRecommendations")?.addEventListener("click", clearRecommendations);
+    panel.querySelector("#aiCreateFixPlan")?.addEventListener("click", createFixPlanFromSuggestions);
 }
 
 async function pollAiAnalyzeJob(jobId, guildId) {
@@ -748,6 +818,28 @@ async function pollAiAnalyzeJob(jobId, guildId) {
         if (task.status === "completed") return task.result;
         if (task.status === "failed") throw new Error(task.error || "The AI analysis task failed.");
     }
+}
+
+async function createFixPlanFromSuggestions() {
+    const copy = getAiBuilderCopy();
+    if (!selectedServer?.id || !selectedServer?.botInServer) return;
+    if (!aiAcceptedRecommendations.length) return;
+    const input = document.getElementById("aiInput");
+    const prompt = [
+        "Create a safe fix plan for my existing Discord server based on these accepted recommendations.",
+        "Do not delete existing content unless absolutely necessary. Prefer create/edit/permission changes.",
+        "Keep the server easy to understand and use least privilege.",
+        "",
+        "Accepted recommendations:",
+        ...aiAcceptedRecommendations.map((item) => `- ${item.text}`)
+    ].join("\n");
+    if (input) {
+        input.value = prompt;
+        input.focus();
+    }
+    // Submit as a normal new plan request.
+    const fakeEvent = { preventDefault() {}, currentTarget: document.getElementById("aiComposer") };
+    await submitAiMessage(fakeEvent);
 }
 
 async function analyzeAiServer() {
