@@ -74,6 +74,11 @@ const aiBuilderCopy = {
         useSuggestion: "Vorschlag übernehmen",
         suggestionAdded: "Vorschlag hinzugefügt",
         clearSuggestions: "Vorschläge leeren",
+        snapshotTitle: "Aktueller Server-Snapshot",
+        snapshotHint: "Das hat der Bot gelesen (keine Nachrichten/Mitglieder).",
+        snapshotRoles: "Rollen",
+        snapshotCategories: "Kategorien",
+        snapshotChannels: "Kanäle",
         styleLabel: "Server-Stil",
         styleHint: "Beeinflusst Analyse und Plan-Vorschläge.",
         styles: {
@@ -161,6 +166,11 @@ const aiBuilderCopy = {
         useSuggestion: "Use this suggestion",
         suggestionAdded: "Suggestion added",
         clearSuggestions: "Clear suggestions",
+        snapshotTitle: "Current server snapshot",
+        snapshotHint: "This is what the bot read (no messages/members).",
+        snapshotRoles: "Roles",
+        snapshotCategories: "Categories",
+        snapshotChannels: "Channels",
         styleLabel: "Server style",
         styleHint: "Influences analysis and plan suggestions.",
         styles: {
@@ -593,6 +603,46 @@ function normalizeRecommendation(item, index) {
     };
 }
 
+function renderAiSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== "object") return "";
+    const copy = getAiBuilderCopy();
+    const roles = Array.isArray(snapshot.roles) ? snapshot.roles : [];
+    const categories = Array.isArray(snapshot.categories) ? snapshot.categories : [];
+    const channels = Array.isArray(snapshot.channels) ? snapshot.channels : [];
+    const categoryNames = new Map(categories.map((category) => [category.id, category.name]).filter(([id, name]) => id && name));
+    const list = (items, formatter) => items.length
+        ? `<ul class="ai-analysis-list">${items.map((item) => `<li class="ai-analysis-item"><strong>${escapeHtml(formatter(item))}</strong></li>`).join("")}</ul>`
+        : `<p class="ai-muted">-</p>`;
+    const roleLabel = (role) => {
+        const perms = Array.isArray(role?.permissions) ? role.permissions.length : 0;
+        return `${role?.name || "Unnamed role"}${perms ? ` (${perms} perms)` : ""}`;
+    };
+    const categoryLabel = (category) => category?.name || "Unnamed category";
+    const channelLabel = (channel) => {
+        const type = channel?.type ? ` [${channel.type}]` : "";
+        const categoryName = channel?.categoryId ? categoryNames.get(channel.categoryId) : "";
+        const cat = categoryName ? ` — ${categoryName}` : "";
+        return `#${channel?.name || "unnamed"}${type}${cat}`;
+    };
+    return `
+        <details class="ai-analysis-block ai-snapshot-block">
+            <summary><h4 style="display:inline">${escapeHtml(copy.snapshotTitle)}</h4></summary>
+            <p class="ai-muted">${escapeHtml(copy.snapshotHint)}</p>
+            <div class="ai-analysis-block">
+                <h4>${escapeHtml(copy.snapshotRoles)} (${roles.length})</h4>
+                ${list(roles, roleLabel)}
+            </div>
+            <div class="ai-analysis-block">
+                <h4>${escapeHtml(copy.snapshotCategories)} (${categories.length})</h4>
+                ${list(categories, categoryLabel)}
+            </div>
+            <div class="ai-analysis-block">
+                <h4>${escapeHtml(copy.snapshotChannels)} (${channels.length})</h4>
+                ${list(channels, channelLabel)}
+            </div>
+        </details>`;
+}
+
 function renderAiAnalysis(result) {
     const panel = document.getElementById("aiAnalysisPanel");
     if (!panel) return;
@@ -677,7 +727,8 @@ function renderAiAnalysis(result) {
             <h4>${escapeHtml(copy.recommendations)}</h4>
             ${recommendationsHtml}
         </div>
-        ${styleOptionsHtml ? `<div class="ai-analysis-block"><h4>${escapeHtml(copy.styleLabel)}</h4>${styleOptionsHtml}</div>` : ""}`;
+        ${styleOptionsHtml ? `<div class="ai-analysis-block"><h4>${escapeHtml(copy.styleLabel)}</h4>${styleOptionsHtml}</div>` : ""}
+        ${renderAiSnapshot(result.snapshot)}`;
 
     panel.querySelectorAll("[data-rec-id]").forEach((button) => {
         button.addEventListener("click", () => toggleRecommendation(button.dataset.recId));
