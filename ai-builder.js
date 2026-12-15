@@ -201,6 +201,8 @@ if (typeof aiSelectedStyle === "undefined") globalThis.aiSelectedStyle = localSt
 if (typeof aiAcceptedRecommendations === "undefined") globalThis.aiAcceptedRecommendations = [];
 if (typeof aiAnalysisResult === "undefined") globalThis.aiAnalysisResult = null;
 if (typeof aiLastApplied === "undefined") globalThis.aiLastApplied = null;
+if (typeof aiChatSessions === "undefined") globalThis.aiChatSessions = [];
+if (typeof aiActiveChatId === "undefined") globalThis.aiActiveChatId = "";
 
 function isChatMessage(text) {
     const raw = String(text || "").trim().toLowerCase();
@@ -214,8 +216,92 @@ function isChatMessage(text) {
     return raw.length <= 80;
 }
 
+function aiChatsKey(guildId) { return `rulemaster_ai_chats_${guildId || "none"}`; }
+function loadAiChats(guildId) {
+    try { return JSON.parse(localStorage.getItem(aiChatsKey(guildId)) || "[]"); } catch { return []; }
+}
+function saveAiChats(guildId, sessions) {
+    localStorage.setItem(aiChatsKey(guildId), JSON.stringify((sessions || []).slice(0, 20)));
+}
+function newAiChatSession() {
+    return { id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, name: (aiUiLanguage === "de" ? "Neuer Chat" : "New chat"), messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+}
+function ensureAiChatSession() {
+    if (!selectedServer?.id) return null;
+    aiChatSessions = loadAiChats(selectedServer.id);
+    let session = aiChatSessions.find((s) => s.id === aiActiveChatId);
+    if (!session) {
+        session = newAiChatSession();
+        aiChatSessions.unshift(session);
+        aiActiveChatId = session.id;
+        saveAiChats(selectedServer.id, aiChatSessions);
+    }
+    aiConversation = Array.isArray(session.messages) ? session.messages : [];
+    return session;
+}
+function persistAiChat() {
+    if (!selectedServer?.id) return;
+    const session = aiChatSessions.find((s) => s.id === aiActiveChatId);
+    if (!session) return;
+    session.messages = aiConversation.slice(-60);
+    session.updatedAt = Date.now();
+    if ((!session.name || session.name === "New chat" || session.name === "Neuer Chat") && aiConversation[0]?.text) {
+        session.name = aiConversation[0].text.slice(0, 40);
+    }
+    saveAiChats(selectedServer.id, aiChatSessions);
+}
+async function maybeNameAiChat() {
+    if (!selectedServer?.id) return;
+    const session = aiChatSessions.find((s) => s.id === aiActiveChatId);
+    if (!session || session.namedByAi || aiConversation.length < 2) return;
+    session.namedByAi = true;
+    try {
+        const firstUser = aiConversation.find((m) => m.role === "user")?.text || "";
+        const result = await apiFetch(`/api/servers/${encodeURIComponent(selectedServer.id)}/ai/chat`, {
+            method: "POST",
+            body: JSON.stringify({ message: `Give a very short 3-5 word title for this chat. Return only the title. Chat topic: ${firstUser.slice(0, 120)}`, language: aiUiLanguage })
+        });
+        if (result?.reply) session.name = String(result.reply).replace(/["#\n]/g, "").trim().slice(0, 40) || session.name;
+        saveAiChats(selectedServer.id, aiChatSessions);
+        renderAiChatList();
+    } catch { /* ignore */ }
+}
+
 function getAiBuilderCopy() {
     return aiBuilderCopy[aiUiLanguage] || aiBuilderCopy.en;
+}
+
+function renderAiChatList() {
+    const select = document.getElementById("aiChatSelect");
+    if (!select) return;
+    select.innerHTML = "";
+    for (const session of aiChatSessions.slice(0, 20)) {
+        const option = document.createElement("option");
+        option.value = session.id;
+        option.textContent = session.name || "Chat";
+        option.selected = session.id === aiActiveChatId;
+        select.appendChild(option);
+    }
+}
+
+function switchAiChat(chatId) {
+    const session = aiChatSessions.find((s) => s.id === chatId);
+    if (!session) return;
+    aiActiveChatId = session.id;
+    aiConversation = Array.isArray(session.messages) ? session.messages : [];
+    renderAiConversation();
+    renderAiChatList();
+}
+
+function startNewAiChat() {
+    if (!selectedServer?.id) return;
+    const session = newAiChatSession();
+    aiChatSessions.unshift(session);
+    aiActiveChatId = session.id;
+    aiConversation = [];
+    saveAiChats(selectedServer.id, aiChatSessions);
+    renderAiConversation();
+    renderAiChatList();
 }
 
 function renderAiConversation() {
@@ -241,6 +327,8 @@ function renderAiConversation() {
 function addAiMessage(role, text) {
     aiConversation.push({ role, text });
     renderAiConversation();
+    persistAiChat();
+    if (role === "assistant") maybeNameAiChat();
 }
 
 function renderAiActivity(stage) {
@@ -388,6 +476,7 @@ function renderAiPlan(result) {
         <details class="ai-plan-json"><summary>${escapeHtml(copy.detailedPlan)}</summary><pre>${escapeHtml(JSON.stringify(plan, null, 2))}</pre></details>
         <div class="ai-plan-actions">
             <button type="button" class="btn btn-discord-sm" id="aiConfirmPlan">${escapeHtml(copy.confirm)}</button>
+            <button type="button" class="btn btn-ghost" id="aiExplainPlan">${escapeHtml(aiUiLanguage === "de" ? "Plan erkl?ren" : "Explain plan")}</button>
             <button type="button" class="btn btn-ghost" id="aiCancelPlan">${escapeHtml(copy.cancel)}</button>
         </div>`;
     const input = document.getElementById("aiInput");
@@ -401,6 +490,7 @@ function renderAiPlan(result) {
     if (submit) submit.textContent = copy.revise;
     if (language) language.value = aiUiLanguage;
     document.getElementById("aiConfirmPlan")?.addEventListener("click", confirmAiPlan);
+    document.getElementById("aiExplainPlan")?.addEventListener("click", explainAiPlan);
     document.getElementById("aiCancelPlan")?.addEventListener("click", cancelAiPlan);
 }
 
@@ -538,6 +628,22 @@ async function submitAiMessage(event) {
     }
 }
 
+function explainAiPlan() {
+    if (!aiCurrentPlan?.plan) return;
+    const plan = aiCurrentPlan.plan;
+    const conflicts = aiCurrentPlan.conflicts || [];
+    const lines = [];
+    const roles = plan.roles || [];
+    const categories = plan.categories || [];
+    const channels = plan.channels || [];
+    if (roles.length) lines.push((aiUiLanguage === "de" ? "Rollen: " : "Roles: ") + roles.map((r) => `${r.name} (${(r.permissions||[]).length} perms)`).join(", "));
+    if (categories.length) lines.push((aiUiLanguage === "de" ? "Kategorien: " : "Categories: ") + categories.map((c) => c.name).join(", "));
+    if (channels.length) lines.push((aiUiLanguage === "de" ? "Kan?le: " : "Channels: ") + channels.map((c) => `#${c.name}`).join(", "));
+    if (conflicts.length) lines.push((aiUiLanguage === "de" ? "Konflikte: " : "Conflicts: ") + conflicts.map((c) => `${c.name} (${c.kind})`).join(", "));
+    lines.push(aiUiLanguage === "de" ? "Tipp: W?hle bei Fixes nur die Ziel-Items auf 'Bearbeiten' und lass den Rest auf 'Behalten'." : "Tip: for fixes, set only target items to Edit and keep everything else as Keep.");
+    addAiMessage("assistant", lines.join("\n"));
+}
+
 async function confirmAiPlan() {
     if (!aiCurrentPlan || !selectedServer) return;
     const copy = getAiBuilderCopy();
@@ -605,6 +711,17 @@ async function confirmAiPlan() {
         }
         if (confirmButton) confirmButton.disabled = false;
         if (cancelButton) cancelButton.disabled = false;
+    }
+}
+
+async function resetAiMemory() {
+    if (!selectedServer?.id) return;
+    const copy = getAiBuilderCopy();
+    try {
+        await apiFetch(`/api/servers/${encodeURIComponent(selectedServer.id)}/ai/memory/clear`, { method: "POST", body: JSON.stringify({}) });
+        addAiMessage("assistant", aiUiLanguage === "de" ? "AI-Speicher f?r diesen Server wurde gel?scht." : "AI memory for this server was cleared.");
+    } catch (error) {
+        addAiMessage("assistant", `${copy.error}${error.message || error}`);
     }
 }
 
@@ -840,6 +957,7 @@ function renderAiAnalysis(result) {
             <div class="ai-recommendation-actions">
                 ${aiAcceptedRecommendations.length ? `<button type="button" class="btn btn-ghost" id="aiCreateFixPlan">${escapeHtml(copy.createFixPlan)}</button>` : ""}
                 ${aiAcceptedRecommendations.length ? `<button type="button" class="btn btn-ghost" id="aiClearRecommendations">${escapeHtml(copy.clearSuggestions)}</button>` : ""}
+                <button type="button" class="btn btn-ghost" id="aiResetMemory">${escapeHtml(aiUiLanguage === "de" ? "AI-Speicher l?schen" : "Reset AI memory")}</button>
             </div>
         </div>
         <div class="ai-analysis-summary">
@@ -875,6 +993,7 @@ function renderAiAnalysis(result) {
     });
     panel.querySelector("#aiClearRecommendations")?.addEventListener("click", clearRecommendations);
     panel.querySelector("#aiCreateFixPlan")?.addEventListener("click", createFixPlanFromSuggestions);
+    panel.querySelector("#aiResetMemory")?.addEventListener("click", resetAiMemory);
 }
 
 async function pollAiAnalyzeJob(jobId, guildId) {
@@ -1011,6 +1130,8 @@ function renderAiBuilder() {
         return `<option value="${escapeHtml(key)}" ${selectedStyle === key ? "selected" : ""}>${escapeHtml(label)}</option>`;
     }).join("");
 
+    ensureAiChatSession();
+
     content.innerHTML = `
         <section class="ai-builder" id="aiBuilderRoot">
             <header class="ai-builder-header">
@@ -1023,6 +1144,10 @@ function renderAiBuilder() {
             </header>
             <div class="ai-builder-grid">
                 <section class="card ai-chat-panel" aria-label="AI chat">
+                    <div class="ai-chat-controls">
+                        <select id="aiChatSelect" aria-label="Chat history"></select>
+                        <button type="button" class="btn btn-ghost" id="aiNewChat">${escapeHtml(aiUiLanguage === "de" ? "Neuer Chat" : "New chat")}</button>
+                    </div>
                     <div class="ai-chat-messages" id="aiMessages" role="log" aria-live="polite"></div>
                     <section class="ai-analysis" id="aiAnalysisPanel" aria-live="polite"></section>
                     <div class="ai-activity" id="aiActivity" aria-live="polite" hidden></div>
@@ -1070,6 +1195,9 @@ function renderAiBuilder() {
         setStyle(event.currentTarget.value);
     });
     document.getElementById("aiAnalyze")?.addEventListener("click", analyzeAiServer);
+    renderAiChatList();
+    document.getElementById("aiChatSelect")?.addEventListener("change", (event) => switchAiChat(event.currentTarget.value));
+    document.getElementById("aiNewChat")?.addEventListener("click", startNewAiChat);
     document.getElementById("aiComposer")?.addEventListener("submit", submitAiMessage);
     document.getElementById("aiInput")?.addEventListener("keydown", (event) => {
         if (event.key === "Enter" && !event.shiftKey) {
