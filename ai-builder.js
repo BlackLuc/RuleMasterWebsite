@@ -226,28 +226,38 @@ function saveAiChats(guildId, sessions) {
 function newAiChatSession() {
     return { id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, name: (aiUiLanguage === "de" ? "Neuer Chat" : "New chat"), messages: [], createdAt: Date.now(), updatedAt: Date.now() };
 }
+function pruneEmptyAiChats() {
+    aiChatSessions = (aiChatSessions || []).filter((s) => (s.messages && s.messages.length) || s.id === aiActiveChatId && (aiConversation || []).length);
+}
 function ensureAiChatSession() {
     if (!selectedServer?.id) return null;
-    aiChatSessions = loadAiChats(selectedServer.id);
+    aiChatSessions = loadAiChats(selectedServer.id).filter((s) => Array.isArray(s.messages) && s.messages.length > 0);
     let session = aiChatSessions.find((s) => s.id === aiActiveChatId);
     if (!session) {
         session = newAiChatSession();
-        aiChatSessions.unshift(session);
         aiActiveChatId = session.id;
-        saveAiChats(selectedServer.id, aiChatSessions);
+        aiConversation = [];
+        return session; // don't save until a message exists
     }
+    aiActiveChatId = session.id;
     aiConversation = Array.isArray(session.messages) ? session.messages : [];
     return session;
 }
 function persistAiChat() {
     if (!selectedServer?.id) return;
-    const session = aiChatSessions.find((s) => s.id === aiActiveChatId);
-    if (!session) return;
+    let session = aiChatSessions.find((s) => s.id === aiActiveChatId);
+    if (!session) {
+        session = { id: aiActiveChatId || `chat_${Date.now()}`, name: (aiUiLanguage === "de" ? "Neuer Chat" : "New chat"), messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+        aiActiveChatId = session.id;
+        aiChatSessions.unshift(session);
+    }
     session.messages = aiConversation.slice(-60);
     session.updatedAt = Date.now();
     if ((!session.name || session.name === "New chat" || session.name === "Neuer Chat") && aiConversation[0]?.text) {
-        session.name = aiConversation[0].text.slice(0, 40);
+        const first = aiConversation[0].text.replace(/\s+/g, " ").trim();
+        session.name = first.slice(0, 42) + (first.length > 42 ? "?" : "");
     }
+    aiChatSessions = aiChatSessions.filter((s) => Array.isArray(s.messages) && s.messages.length > 0);
     saveAiChats(selectedServer.id, aiChatSessions);
 }
 async function maybeNameAiChat() {
@@ -259,10 +269,15 @@ async function maybeNameAiChat() {
         const firstUser = aiConversation.find((m) => m.role === "user")?.text || "";
         const result = await apiFetch(`/api/servers/${encodeURIComponent(selectedServer.id)}/ai/chat`, {
             method: "POST",
-            body: JSON.stringify({ message: `Give a very short 3-5 word title for this chat. Return only the title. Chat topic: ${firstUser.slice(0, 120)}`, language: aiUiLanguage })
+            body: JSON.stringify({ message: `Create a short chat title (3-6 words) that describes this exact request. Return ONLY the title, no quotes. Request: ${firstUser.slice(0, 160)}`, language: aiUiLanguage })
         });
-        if (result?.reply) session.name = String(result.reply).replace(/["#\n]/g, "").trim().slice(0, 40) || session.name;
-        saveAiChats(selectedServer.id, aiChatSessions);
+        if (result?.reply) {
+            let name = String(result.reply).replace(/["#\n\r`*]/g, " ").replace(/\s+/g, " ").trim();
+            name = name.replace(/^(title|chat title|titel|chat-titel)\s*:\s*/i, "").trim();
+            const bad = /^(ai discord server builder|discord server builder|rulemaster ai|new chat|neuer chat)$/i.test(name);
+            if (name && !bad) session.name = name.slice(0, 48);
+        }
+        saveAiChats(selectedServer.id, aiChatSessions.filter((s) => Array.isArray(s.messages) && s.messages.length > 0));
         renderAiChatList();
     } catch { /* ignore */ }
 }
@@ -275,7 +290,17 @@ function renderAiChatList() {
     const select = document.getElementById("aiChatSelect");
     if (!select) return;
     select.innerHTML = "";
-    for (const session of aiChatSessions.slice(0, 20)) {
+    const sessions = (aiChatSessions || []).filter((s) => Array.isArray(s.messages) && s.messages.length > 0);
+    const active = sessions.find((s) => s.id === aiActiveChatId);
+    if (!active) {
+        const option = document.createElement("option");
+        option.value = aiActiveChatId || "new";
+        option.textContent = aiUiLanguage === "de" ? "Neuer Chat" : "New chat";
+        option.selected = true;
+        select.appendChild(option);
+    }
+    if (!sessions.length && !active) return;
+    for (const session of sessions.slice(0, 20)) {
         const option = document.createElement("option");
         option.value = session.id;
         option.textContent = session.name || "Chat";
@@ -287,16 +312,19 @@ function renderAiChatList() {
 function switchAiChat(chatId) {
     const session = aiChatSessions.find((s) => s.id === chatId);
     if (!session) return;
+    // drop current empty session from memory
+    aiChatSessions = aiChatSessions.filter((s) => (Array.isArray(s.messages) && s.messages.length > 0) || s.id === session.id);
     aiActiveChatId = session.id;
     aiConversation = Array.isArray(session.messages) ? session.messages : [];
+    if (selectedServer?.id) saveAiChats(selectedServer.id, aiChatSessions.filter((s) => Array.isArray(s.messages) && s.messages.length > 0));
     renderAiConversation();
     renderAiChatList();
 }
 
 function startNewAiChat() {
     if (!selectedServer?.id) return;
+    aiChatSessions = aiChatSessions.filter((s) => Array.isArray(s.messages) && s.messages.length > 0);
     const session = newAiChatSession();
-    aiChatSessions.unshift(session);
     aiActiveChatId = session.id;
     aiConversation = [];
     saveAiChats(selectedServer.id, aiChatSessions);
