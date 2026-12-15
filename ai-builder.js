@@ -175,13 +175,13 @@ const aiBuilderCopy = {
     }
 };
 
-let aiUiLanguage = localStorage.getItem("rulemaster_ai_language") || "en";
-let aiConversation = [];
-let aiPendingPlan = null;
-let aiPendingPlanId = "";
-let aiSelectedStyle = localStorage.getItem("rulemaster_ai_style") || "clean";
-let aiAcceptedRecommendations = [];
-let aiAnalysisResult = null;
+if (typeof aiPendingPlan === "undefined") globalThis.aiPendingPlan = null;
+if (typeof aiPendingPlanId === "undefined") globalThis.aiPendingPlanId = "";
+if (typeof aiConversation === "undefined") globalThis.aiConversation = [];
+if (typeof aiUiLanguage === "undefined") globalThis.aiUiLanguage = localStorage.getItem("rulemaster_ai_language") || "en";
+if (typeof aiSelectedStyle === "undefined") globalThis.aiSelectedStyle = localStorage.getItem("rulemaster_ai_style") || "clean";
+if (typeof aiAcceptedRecommendations === "undefined") globalThis.aiAcceptedRecommendations = [];
+if (typeof aiAnalysisResult === "undefined") globalThis.aiAnalysisResult = null;
 
 function getAiBuilderCopy() {
     return aiBuilderCopy[aiUiLanguage] || aiBuilderCopy.en;
