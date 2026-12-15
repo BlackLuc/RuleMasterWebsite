@@ -825,10 +825,20 @@ async function createFixPlanFromSuggestions() {
     if (!selectedServer?.id || !selectedServer?.botInServer) return;
     if (!aiAcceptedRecommendations.length) return;
     const input = document.getElementById("aiInput");
+    const snapshot = aiAnalysisResult?.snapshot || null;
+    const roleNames = Array.isArray(snapshot?.roles) ? snapshot.roles.map((r) => r?.name).filter(Boolean).slice(0, 20) : [];
+    const categoryNames = Array.isArray(snapshot?.categories) ? snapshot.categories.map((c) => c?.name).filter(Boolean).slice(0, 20) : [];
+    const channelNames = Array.isArray(snapshot?.channels) ? snapshot.channels.map((c) => c?.name).filter(Boolean).slice(0, 30) : [];
+    const contextLines = [];
+    if (roleNames.length) contextLines.push(`Existing roles: ${roleNames.join(", ")}`);
+    if (categoryNames.length) contextLines.push(`Existing categories: ${categoryNames.join(", ")}`);
+    if (channelNames.length) contextLines.push(`Existing channels: ${channelNames.join(", ")}`);
     const prompt = [
-        "Create a safe fix plan for my existing Discord server based on these accepted recommendations.",
-        "Do not delete existing content unless absolutely necessary. Prefer create/edit/permission changes.",
-        "Keep the server easy to understand and use least privilege.",
+        "This is an existing Discord server. Create a safe fix plan (not a brand-new server).",
+        "Only make the minimum changes needed for the accepted recommendations below.",
+        "Do not delete or recreate existing channels/categories/roles unless absolutely necessary. Prefer permission/overwrite edits.",
+        "Keep the current structure and names unless a recommendation requires a change. Use least privilege.",
+        ...contextLines,
         "",
         "Accepted recommendations:",
         ...aiAcceptedRecommendations.map((item) => `- ${item.text}`)
