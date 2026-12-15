@@ -205,11 +205,13 @@ if (typeof aiLastApplied === "undefined") globalThis.aiLastApplied = null;
 function isChatMessage(text) {
     const raw = String(text || "").trim().toLowerCase();
     if (!raw) return false;
-    const buildIntent = /(server|role|channel|category|permission|overwrite|ticket|discord|setup|build|create|make|fix|plan|add|remove|rename|delete|moderator|admin|staff|welcome|rules|announcement|forum|stage|voice|text)/i;
+    const unsupportedIntent = /(ban|kick|timeout|mute everyone|nuke|raid|dm|direct message|send message|mass message|browse|search the internet|google|play music|join voice|generate image|draw|hack|token|password|selfbot)/i;
+    const buildIntent = /(server|role|channel|category|permission|overwrite|ticket|discord|setup|build|create|make|fix|plan|add|remove|rename|moderator|admin|staff|welcome|rules|announcement|forum|stage|voice channel|text channel)/i;
+    if (unsupportedIntent.test(raw)) return true;
     if (buildIntent.test(raw)) return false;
     const chatIntent = /^(hi|hello|hey|yo|sup|hallo|moin|servus|heyho|thanks|thank you|danke|ok|okay|cool|nice|what can you do|what do you do|who are you|help|how does this work|was kannst du|wer bist du|hilfe|wie funktioniert)/i;
     if (chatIntent.test(raw)) return true;
-    return raw.length <= 40 && /(\?|hilfe|help|can you|kannst du)/i.test(raw);
+    return raw.length <= 80;
 }
 
 function getAiBuilderCopy() {
