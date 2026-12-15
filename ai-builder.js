@@ -8,9 +8,9 @@ const aiBuilderCopy = {
         ask: "Was für einen Discord-Server möchtest du erstellen?",
         answerClarification: "Beantworte die Rückfragen oder ergänze noch Wünsche.",
         change: "Was soll am aktuellen Plan geändert werden?",
-        start: "Plan erstellen",
-        continue: "Antwort senden",
-        revise: "Änderung einarbeiten",
+        start: "Senden",
+        continue: "Senden",
+        revise: "Senden",
         language: "Sprache des Plans",
         languageHint: "Neue Entwürfe und Antworten werden in dieser Sprache erstellt.",
         german: "Deutsch",
@@ -104,9 +104,9 @@ const aiBuilderCopy = {
         ask: "What kind of Discord server do you want to create?",
         answerClarification: "Answer the follow-up questions or add any other preferences.",
         change: "What should change in the current plan?",
-        start: "Create plan",
-        continue: "Send answer",
-        revise: "Apply requested changes",
+        start: "Send",
+        continue: "Send",
+        revise: "Send",
         language: "Plan language",
         languageHint: "New drafts and replies will use this language.",
         german: "German",
@@ -1025,4 +1025,10 @@ function renderAiBuilder() {
     });
     document.getElementById("aiAnalyze")?.addEventListener("click", analyzeAiServer);
     document.getElementById("aiComposer")?.addEventListener("submit", submitAiMessage);
+    document.getElementById("aiInput")?.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            document.getElementById("aiComposer")?.requestSubmit();
+        }
+    });
 }
