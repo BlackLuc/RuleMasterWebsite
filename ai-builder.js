@@ -307,14 +307,20 @@ function renderAiPlan(result) {
     const newcomer = preview.first_five_minutes;
     const designDecisions = preview.design_decisions || [];
     const warnings = [...(preview.warnings || []), ...(result.warnings || [])];
+    const totalPlanItems = (plan.roles?.length || 0) + (plan.categories?.length || 0) + (plan.channels?.length || 0);
+    const minimalFixPlan = totalPlanItems > 0 && totalPlanItems <= 8;
     const conflictsHtml = (result.conflicts || []).map((conflict) => {
         const typeLabel = conflict.kind === "role" ? copy.role :
             conflict.kind === "category" ? copy.category : copy.channel;
+        const defaultAction = conflict.canEdit && minimalFixPlan ? "edit"
+            : conflict.canKeep ? "keep"
+            : conflict.canEdit ? "edit"
+            : (conflict.canDelete !== false ? "delete_replace" : "");
         const options = [
-            `<option value="">${escapeHtml(copy.chooseAction)}</option>`,
-            ...(conflict.canKeep ? [`<option value="keep">${escapeHtml(copy.keepExisting)}</option>`] : []),
-            ...(conflict.canEdit ? [`<option value="edit">${escapeHtml(copy.editExisting)}</option>`] : []),
-            ...(conflict.canDelete !== false ? [`<option value="delete_replace">${escapeHtml(copy.deleteAndReplace)}</option>`] : [])
+            `<option value="" ${defaultAction ? "" : "selected"}>${escapeHtml(copy.chooseAction)}</option>`,
+            ...(conflict.canKeep ? [`<option value="keep" ${defaultAction === "keep" ? "selected" : ""}>${escapeHtml(copy.keepExisting)}</option>`] : []),
+            ...(conflict.canEdit ? [`<option value="edit" ${defaultAction === "edit" ? "selected" : ""}>${escapeHtml(copy.editExisting)}</option>`] : []),
+            ...(conflict.canDelete !== false ? [`<option value="delete_replace" ${defaultAction === "delete_replace" ? "selected" : ""}>${escapeHtml(copy.deleteAndReplace)}</option>`] : [])
         ].join("");
         const restrictionMessage = conflict.restrictionReason === "managed_role"
             ? copy.managedRoleConflict
@@ -329,6 +335,31 @@ function renderAiPlan(result) {
                     : !conflict.canKeep && !conflict.canEdit ? `<span class="ai-muted">${escapeHtml(copy.incompatibleConflict)}</span>` : ""}
             </label>`;
     }).join("");
+
+    const conflictDefaults = (result.conflicts || []).map((conflict) => {
+        const action = conflict.canEdit && minimalFixPlan ? "edit"
+            : conflict.canKeep ? "keep"
+            : conflict.canEdit ? "edit"
+            : (conflict.canDelete !== false ? "delete_replace" : "");
+        return { ...conflict, action };
+    });
+    const willEdit = conflictDefaults.filter((c) => c.action === "edit");
+    const willDelete = conflictDefaults.filter((c) => c.action === "delete_replace");
+    const willKeep = conflictDefaults.filter((c) => c.action === "keep");
+    const newItems = [];
+    for (const role of (plan.roles || [])) if (!(result.conflicts || []).some((c) => c.kind === "role" && c.key === role.key)) newItems.push(`Role: ${role.name}`);
+    for (const category of (plan.categories || [])) if (!(result.conflicts || []).some((c) => c.kind === "category" && c.key === category.key)) newItems.push(`Category: ${category.name}`);
+    for (const channel of (plan.channels || [])) if (!(result.conflicts || []).some((c) => c.kind === "channel" && c.key === channel.key)) newItems.push(`Channel: #${channel.name}`);
+    const changeSummary = `
+        <div class="ai-rationale"><strong>${escapeHtml(aiUiLanguage === "de" ? "Geplante Änderungen" : "Planned changes")}</strong>
+            <ul>
+                <li>${escapeHtml((aiUiLanguage === "de" ? "Bearbeiten: " : "Edit: ") + (willEdit.length ? willEdit.map((c) => c.name).join(", ") : (aiUiLanguage === "de" ? "keine" : "none")))}</li>
+                <li>${escapeHtml((aiUiLanguage === "de" ? "Neu erstellen: " : "Create new: ") + (newItems.length ? newItems.join(", ") : (aiUiLanguage === "de" ? "keine" : "none")))}</li>
+                <li>${escapeHtml((aiUiLanguage === "de" ? "Löschen/neu erstellen: " : "Delete/recreate: ") + (willDelete.length ? willDelete.map((c) => c.name).join(", ") : (aiUiLanguage === "de" ? "keine" : "none")))}</li>
+                <li>${escapeHtml((aiUiLanguage === "de" ? "Unverändert lassen: " : "Keep unchanged: ") + (willKeep.length ? willKeep.map((c) => c.name).join(", ") : (aiUiLanguage === "de" ? "keine" : "none")))}</li>
+            </ul>
+            <p class="ai-muted">${escapeHtml(aiUiLanguage === "de" ? "Prüfe die Auswahl unten vor dem Bestätigen." : "Review the selections below before confirming.")}</p>
+        </div>`;
 
     panel.innerHTML = `
         <div class="ai-plan-heading">
@@ -347,6 +378,7 @@ function renderAiPlan(result) {
         ${preview.assumption ? `<div class="ai-rationale"><strong>${escapeHtml(copy.assumptions)}</strong><p>${escapeHtml(preview.assumption)}</p></div>` : ""}
         ${designDecisions.length ? `<div class="ai-rationale"><strong>${escapeHtml(copy.designDecisions)}</strong><ul>${designDecisions.map((decision) => `<li>${escapeHtml(decision)}</li>`).join("")}</ul></div>` : ""}
         ${warnings.length ? `<div class="ai-warning"><strong>${escapeHtml(copy.warnings)}</strong><ul>${warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join("")}</ul></div>` : ""}
+        ${changeSummary}
         ${(result.conflicts || []).length ? `<section class="ai-warning ai-conflict-list"><strong>${escapeHtml(copy.conflicts)}</strong><p>${escapeHtml(copy.conflictIntro)}</p>${conflictsHtml}</section>` : ""}
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.role)}</summary><ul class="ai-role-list">${rolesHtml || `<li>${escapeHtml(copy.noPermissions)}</li>`}</ul></details>
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.category)}</summary>${categoriesHtml || `<p class="ai-muted">—</p>`}</details>
@@ -664,7 +696,7 @@ function toggleRecommendation(id) {
             .map((item, itemIndex) => normalizeRecommendation(item, itemIndex))
             .find((item) => item.id === id);
         if (recommendation) {
-            aiAcceptedRecommendations.push({ id: recommendation.id, text: recommendation.text });
+            aiAcceptedRecommendations.push({ id: recommendation.id, text: recommendation.text, target: recommendation.target, reason: recommendation.reason });
         }
     }
     renderAiAnalysis(aiAnalysisResult);
@@ -776,6 +808,7 @@ function renderAiAnalysis(result) {
                     ${meta ? `<p class="ai-muted">${escapeHtml(meta)}</p>` : ""}
                     <div class="ai-recommendation-actions">
                         <button type="button" class="btn btn-ghost ai-rec-toggle" data-rec-id="${escapeHtml(recommendation.id)}">${escapeHtml(accepted ? copy.suggestionAdded : copy.useSuggestion)}</button>
+                        <button type="button" class="btn btn-ghost ai-rec-fix" data-fix-rec-id="${escapeHtml(recommendation.id)}">${escapeHtml(aiUiLanguage === "de" ? "Nur dies fixen" : "Fix this only")}</button>
                     </div>
                 </li>`;
         }).join("")}</ul>`
@@ -823,6 +856,17 @@ function renderAiAnalysis(result) {
 
     panel.querySelectorAll("[data-rec-id]").forEach((button) => {
         button.addEventListener("click", () => toggleRecommendation(button.dataset.recId));
+    });
+    panel.querySelectorAll("[data-fix-rec-id]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const id = button.dataset.fixRecId;
+            const recommendation = (aiAnalysisResult?.recommendations || []).map(normalizeRecommendation).find((item) => item.id === id);
+            if (recommendation) {
+                aiAcceptedRecommendations = [{ id: recommendation.id, text: recommendation.text, target: recommendation.target, reason: recommendation.reason }];
+                renderAiAnalysis(aiAnalysisResult);
+                createFixPlanFromSuggestions();
+            }
+        });
     });
     panel.querySelectorAll("[data-style-pick]").forEach((button) => {
         button.addEventListener("click", () => setStyle(button.dataset.stylePick));
