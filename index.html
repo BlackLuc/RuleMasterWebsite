@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -123,7 +123,7 @@
             </div>
             <div class="ai-prompt-box">
               <small>PROMPT AN RULEMASTER KI</small>
-              <p id="aiDemoPrompt">„Erstelle einen Gaming-Server mit LFG-Kanälen, einem Turnier-Bereich und privaten Team-Kanälen.“</p>
+              <p id="aiDemoPrompt">„Erstelle einen Gaming-Server mit LFG-Kanälen, einem tournament area und privaten Team-Kanälen.“</p>
             </div>
             <div class="ai-pipeline-box">
               <small>BEISPIELABLAUF</small>
@@ -169,45 +169,15 @@
         <p class="ai-muted">Die Vorschau ist ein Beispiel und keine Live-Erstellung. RuleMaster erstellt nur den geprüften Plan und erst nach deiner Bestätigung.</p>
 
         <div class="ai-pillars">
-          <article class="feature-card">
-            <h3>Passende Serverplanung</h3>
-            <p>Der Builder stellt Rückfragen, wenn wichtige Angaben fehlen, statt blind zu raten.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Volle Kontrolle vorab</h3>
-            <p>Du prüfst jeden Kanal, jede Rolle und jede Berechtigung im Plan und kannst jederzeit Änderungen verlangen.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Sicherer Konfliktschutz</h3>
-            <p>Bestehende Kanäle werden nie heimlich überschrieben — du entscheidest pro Konflikt über Behalten, Bearbeiten oder Ersetzen.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURES TOOLKIT -->
-    <section id="features" class="features-section">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">THE TOOLKIT</p>
-          <h2>Weniger Admin. Mehr Community.</h2>
-        </div>
-        <span class="section-label">ALLES IN EINEM BOT</span>
-      </div>
-      <div class="feature-grid">
-        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">🛡</span><span class="feature-number">/01</span></div><h3>Moderation</h3><p class="feature-tagline">Chaos bleibt draußen.</p><p>AutoMod, Spam-Filter, Verwarnungen, Timeouts und rollenbasierte Berechtigungen.</p></article>
-        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">🎫</span><span class="feature-number">/02</span></div><h3>Support Tickets</h3><p class="feature-tagline">Direkter Draht zum Team.</p><p>Ticket-Panels, schnelle Staff-Antworten und wiederverwendbare Support-Snippets.</p></article>
-        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">👋</span><span class="feature-number">/03</span></div><h3>Welcome &amp; Roles</h3><p class="feature-tagline">Jeder Start zählt.</p><p>Willkommensnachrichten, automatische Rollen und Emoji-basierte Reaction Roles.</p></article>
-        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">⌘</span><span class="feature-number">/04</span></div><h3>Community Tools</h3><p class="feature-tagline">Hält deinen Server aktiv.</p><p>Umfragen, Ankündigungen, Erinnerungen, Vorschläge und eigene Commands.</p></article>
-        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">▥</span><span class="feature-number">/05</span></div><h3>Logging &amp; Stats</h3><p class="feature-tagline">Nichts geht unter.</p><p>Dedizierte Event-Logs, Mitglieder-Infos und übersichtliche Server-Statistiken.</p></article>
-        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-number">/06</span></div><h3>Roblox</h3><p class="feature-tagline">Welten verbinden.</p><p>Roblox-Spieler und Games direkt aus deinem Discord-Server nachschlagen.</p></article>
+          <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">??</span><span class="feature-number">/05</span></div><h3>Logging &amp; Stats</h3><p class="feature-tagline">Nothing slips through.</p><p>Dedicated event logs, member info, and clear server statistics.</p></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-number">/06</span></div><h3>Roblox</h3><p class="feature-tagline">Connect worlds.</p><p>Look up Roblox players and games directly from your Discord server.</p></article>
       </div>
     </section>
 
     <footer class="landing-footer">
       <a class="nav-logo" href="#"><div class="logo-icon">R</div><span>RuleMaster <em>2.0</em></span></a>
       <span>YOUR COMMUNITY. YOUR RULES.</span>
-      <a href="https://discord.gg/" target="_blank" rel="noopener">Support ↗</a>
+      <a href="https://discord.gg/" target="_blank" rel="noopener">Support</a>
     </footer>
   </div>
 
@@ -257,11 +227,11 @@
       const blueprints = {
         gaming: {
           title: "Gaming Community Blueprint",
-          prompt: "„Erstelle einen Gaming-Server mit LFG-Kanälen, einem Turnier-Bereich und privaten Team-Kanälen.“",
+          prompt: "„Erstelle einen Gaming-Server mit LFG-Kanälen, einem tournament area und privaten Team-Kanälen.“",
           roles: ["Admin", "Moderator", "Tournament Host", "Verified Gamer", "Member"],
           categories: [
-            { name: "INFO & START", channels: ["# willkommen", "# regeln-und-infos", "# ankuendigungen"] },
-            { name: "COMMUNITY & LFG", channels: ["# allgemein-chat", "# mitspieler-suche", "🔊 Squad Voice #1"] },
+            { name: "INFO & START", channels: ["# welcome", "# rules-and-info", "# announcements"] },
+            { name: "COMMUNITY & LFG", channels: ["# general-chat", "# looking-for-group", "🔊 Squad Voice #1"] },
             { name: "SUPPORT & MODERATION", channels: ["# ticket-panel", "# mod-logs"] }
           ],
           safety: "@everyone: Info-Kanäle nur lesbar; Team-Bereich privat. Konflikte einzeln auswählen."
@@ -272,7 +242,7 @@
           roles: ["Lead Dev", "Scripter", "3D Builder", "QA Tester", "Community"],
           categories: [
             { name: "STUDIO HQ", channels: ["# dev-updates", "# sneak-peeks"] },
-            { name: "ENTWICKLUNG", channels: ["# luau-hilfe", "# bug-reports", "🔊 Dev Standup"] }
+            { name: "DEVELOPMENT", channels: ["# luau-help", "# bug-reports", "🔊 Dev Standup"] }
           ],
           safety: "@everyone: Studio-Updates nur lesbar; Tester-Bereich rollengeschützt. Konflikte einzeln auswählen."
         },
