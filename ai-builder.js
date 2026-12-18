@@ -360,6 +360,52 @@ function addAiMessage(role, text) {
     if (role === "assistant") maybeNameAiChat();
 }
 
+function renderStyleOptionActions(questionsText) {
+    const messages = document.getElementById("aiMessages");
+    if (!messages) return;
+    const text = String(questionsText || "");
+    if (!/style/i.test(text) || !/(1\)|2\)|3\)|Clean Minimal|Modern Premium|Tech\/Cyber)/i.test(text)) return;
+    const wrap = document.createElement("div");
+    wrap.className = "ai-plan-actions ai-style-options";
+    const options = [
+        { label: "1 Clean Minimal", value: "Use style 1) Clean Minimal. Apply it to my server structure I provided and keep permissions/order the same." },
+        { label: "2 Modern Premium", value: "Use style 2) Modern Premium, toned down (emojis only on categories and important channels like welcome, rules, announcements, support/tickets). Apply it to my server structure I provided and keep permissions/order the same." },
+        { label: "3 Tech/Cyber", value: "Use style 3) Tech/Cyber. Apply it to my server structure I provided and keep permissions/order the same." }
+    ];
+    for (const opt of options) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-ghost";
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => { wrap.remove(); quickSubmitAiMessage(opt.value); });
+        wrap.appendChild(btn);
+    }
+    const custom = document.createElement("button");
+    custom.type = "button";
+    custom.className = "btn btn-ghost";
+    custom.textContent = aiUiLanguage === "de" ? "Eigener Stil / Ändern" : "Custom style / Edit";
+    custom.addEventListener("click", () => {
+        const input = document.getElementById("aiInput");
+        if (input) { input.focus(); input.placeholder = aiUiLanguage === "de" ? "Beschreibe deinen Stil oder was geändert werden soll..." : "Describe your style or what should be changed..."; }
+    });
+    wrap.appendChild(custom);
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "btn btn-ghost";
+    cancel.textContent = aiUiLanguage === "de" ? "Abbrechen" : "Cancel";
+    cancel.addEventListener("click", () => { wrap.remove(); addAiMessage("assistant", aiUiLanguage === "de" ? "Abgebrochen. Du kannst eine neue Anfrage senden." : "Cancelled. You can send a new request."); aiDraftContext = []; aiClarificationRound = 0; });
+    wrap.appendChild(cancel);
+    messages.appendChild(wrap);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+async function quickSubmitAiMessage(text) {
+    const input = document.getElementById("aiInput");
+    if (input) input.value = text;
+    const form = document.getElementById("aiForm");
+    if (form) form.requestSubmit();
+}
+
 function renderAiActivity(stage) {
     const activity = document.getElementById("aiActivity");
     const steps = document.getElementById("aiSteps");
@@ -641,6 +687,7 @@ async function submitAiMessage(event) {
             aiDraftContext = draftTurns;
             aiClarificationRound = Math.min(aiClarificationRound + 1, 2);
             addAiMessage("assistant", `${copy.clarificationIntro}\n${questions}`);
+            renderStyleOptionActions(result.clarification.questions.join("\n"));
             const nextInput = document.getElementById("aiInput");
             const nextSubmit = document.getElementById("aiSubmit");
             if (nextInput) {
