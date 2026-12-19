@@ -515,7 +515,16 @@ function renderAiPlan(result) {
     for (const role of (plan.roles || [])) if (!(result.conflicts || []).some((c) => c.kind === "role" && c.key === role.key)) newItems.push(`Role: ${role.name}`);
     for (const category of (plan.categories || [])) if (!(result.conflicts || []).some((c) => c.kind === "category" && c.key === category.key)) newItems.push(`Category: ${category.name}`);
     for (const channel of (plan.channels || [])) if (!(result.conflicts || []).some((c) => c.kind === "channel" && c.key === channel.key)) newItems.push(`Channel: #${channel.name}`);
-    const changeSummary = `
+    const isRestylePreview = result?.source === "deterministic_restyle" || (Array.isArray(plan?.notes) && plan.notes.some(n => /restyle preview/i.test(String(n))));
+    const changeSummary = isRestylePreview ? `
+        <div class="ai-rationale"><strong>${escapeHtml(aiUiLanguage === "de" ? "Umbenennungs-Vorschau (nur Stil)" : "Rename preview (style only)")}</strong>
+            <ul>
+                <li>${escapeHtml(aiUiLanguage === "de" ? "Alle bestehenden Kategorien/Kanäle werden umbenannt (gleiche Reihenfolge, gleiche Struktur)." : "All existing categories/channels will be renamed (same order, same structure).")}</li>
+                <li>${escapeHtml(aiUiLanguage === "de" ? "Keine neuen Elemente, keine Löschungen, keine Duplikate." : "No new items, no deletions, no duplicates.")}</li>
+                <li>${escapeHtml(aiUiLanguage === "de" ? "Berechtigungen/Overwrites bleiben gleich." : "Permissions/overwrites stay the same.")}</li>
+            </ul>
+            <p class="ai-muted">${escapeHtml(aiUiLanguage === "de" ? "Prüfe die Namen unten. Dann bestätigen, ändern oder abbrechen." : "Review the names below. Then confirm, change, or cancel.")}</p>
+        </div>` : `
         <div class="ai-rationale"><strong>${escapeHtml(aiUiLanguage === "de" ? "Geplante Änderungen" : "Planned changes")}</strong>
             <ul>
                 <li>${escapeHtml((aiUiLanguage === "de" ? "Bearbeiten: " : "Edit: ") + (willEdit.length ? willEdit.map((c) => c.name).join(", ") : (aiUiLanguage === "de" ? "keine" : "none")))}</li>
