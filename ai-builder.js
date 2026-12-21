@@ -474,10 +474,12 @@ function renderAiPlan(result) {
     const warnings = [...(preview.warnings || []), ...(result.warnings || [])];
     const totalPlanItems = (plan.roles?.length || 0) + (plan.categories?.length || 0) + (plan.channels?.length || 0);
     const minimalFixPlan = totalPlanItems > 0 && totalPlanItems <= 8;
+    const isRenameOnlyPlan = plan?.mode === "rename_only" || result?.source === "deterministic_restyle" || (Array.isArray(plan?.notes) && plan.notes.some(n => /restyle preview|rename preview/i.test(String(n))));
     const conflictsHtml = (result.conflicts || []).map((conflict) => {
         const typeLabel = conflict.kind === "role" ? copy.role :
             conflict.kind === "category" ? copy.category : copy.channel;
-        const defaultAction = conflict.canEdit && minimalFixPlan ? "edit"
+        const defaultAction = (isRenameOnlyPlan && conflict.canEdit) ? "edit"
+            : conflict.canEdit && minimalFixPlan ? "edit"
             : conflict.canKeep ? "keep"
             : conflict.canEdit ? "edit"
             : (conflict.canDelete !== false ? "delete_replace" : "");
@@ -502,7 +504,8 @@ function renderAiPlan(result) {
     }).join("");
 
     const conflictDefaults = (result.conflicts || []).map((conflict) => {
-        const action = conflict.canEdit && minimalFixPlan ? "edit"
+        const action = (isRenameOnlyPlan && conflict.canEdit) ? "edit"
+            : conflict.canEdit && minimalFixPlan ? "edit"
             : conflict.canKeep ? "keep"
             : conflict.canEdit ? "edit"
             : (conflict.canDelete !== false ? "delete_replace" : "");
@@ -553,7 +556,7 @@ function renderAiPlan(result) {
         ${designDecisions.length ? `<div class="ai-rationale"><strong>${escapeHtml(copy.designDecisions)}</strong><ul>${designDecisions.map((decision) => `<li>${escapeHtml(decision)}</li>`).join("")}</ul></div>` : ""}
         ${warnings.length ? `<div class="ai-warning"><strong>${escapeHtml(copy.warnings)}</strong><ul>${warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join("")}</ul></div>` : ""}
         ${changeSummary}
-        ${(result.conflicts || []).length ? `<section class="ai-warning ai-conflict-list"><strong>${escapeHtml(copy.conflicts)}</strong><p>${escapeHtml(copy.conflictIntro)}</p>${conflictsHtml}</section>` : ""}
+        ${((result.conflicts || []).length && !isRenameOnlyPlan) ? `<section class="ai-warning ai-conflict-list"><strong>${escapeHtml(copy.conflicts)}</strong><p>${escapeHtml(copy.conflictIntro)}</p>${conflictsHtml}</section>` : ""}
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.role)}</summary><ul class="ai-role-list">${rolesHtml || `<li>${escapeHtml(copy.noPermissions)}</li>`}</ul></details>
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.category)}</summary>${categoriesHtml || `<p class="ai-muted">—</p>`}</details>
         <details class="ai-plan-section" open><summary>${escapeHtml(copy.channel)}</summary>${channelsHtml || `<p class="ai-muted">—</p>`}</details>
@@ -751,12 +754,20 @@ async function confirmAiPlan() {
     const confirmButton = document.getElementById("aiConfirmPlan");
     const cancelButton = document.getElementById("aiCancelPlan");
     const conflictActions = {};
-    for (const select of document.querySelectorAll("[data-conflict-id]")) {
-        if (!select.value) {
-            addAiMessage("assistant", copy.chooseAllActions);
-            return;
+    const planMode = aiCurrentPlan?.plan?.mode;
+    const isRenameOnlyConfirm = planMode === "rename_only" || aiCurrentPlan?.source === "deterministic_restyle";
+    if (isRenameOnlyConfirm) {
+        for (const conflict of (aiCurrentPlan?.conflicts || [])) {
+            conflictActions[conflict.id] = (conflict.canEdit ? "edit" : "keep");
         }
-        conflictActions[select.dataset.conflictId] = select.value;
+    } else {
+        for (const select of document.querySelectorAll("[data-conflict-id]")) {
+            if (!select.value) {
+                addAiMessage("assistant", copy.chooseAllActions);
+                return;
+            }
+            conflictActions[select.dataset.conflictId] = select.value;
+        }
     }
     if (Object.values(conflictActions).includes("delete_replace") &&
         !window.confirm(copy.destructiveConfirm)) return;
