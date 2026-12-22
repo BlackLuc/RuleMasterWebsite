@@ -755,7 +755,10 @@ async function confirmAiPlan() {
     const cancelButton = document.getElementById("aiCancelPlan");
     const conflictActions = {};
     const planMode = aiCurrentPlan?.plan?.mode;
-    const isRenameOnlyConfirm = planMode === "rename_only" || aiCurrentPlan?.source === "deterministic_restyle";
+    const isRenameOnlyConfirm =
+        planMode === "rename_only" ||
+        aiCurrentPlan?.source === "deterministic_restyle" ||
+        (Array.isArray(aiCurrentPlan?.plan?.notes) && aiCurrentPlan.plan.notes.some((n) => /restyle preview|rename preview/i.test(String(n))));
     if (isRenameOnlyConfirm) {
         for (const conflict of (aiCurrentPlan?.conflicts || [])) {
             conflictActions[conflict.id] = (conflict.canEdit ? "edit" : "keep");
