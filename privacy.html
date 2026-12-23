@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d10">
+  <title>Privacy Policy — RuleMaster 2.0</title>
+  <meta name="description" content="Privacy Policy for RuleMaster 2.0, the AI-powered Discord server builder.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+  <div class="landing-page legal-page">
+    <header class="navbar">
+      <div class="nav-container">
+        <a class="nav-logo" href="index.html">
+          <div class="logo-icon">R</div>
+          <span>RuleMaster <em>2.0</em></span>
+        </a>
+        <nav class="nav-links">
+          <a href="index.html#ai-core">AI Server Builder</a>
+          <a href="index.html#features">Features</a>
+          <a href="https://discord.gg/" target="_blank" rel="noopener">Discord Support Server</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-secondary" href="index.html">Back to Home</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="legal-main">
+      <div class="legal-container">
+        <p class="eyebrow eyebrow-accent">LEGAL</p>
+        <h1>Privacy Policy</h1>
+        <p class="legal-updated">Last updated: December 23, 2026</p>
+        <p class="legal-lead">This Privacy Policy explains how RuleMaster 2.0 ("RuleMaster", "we", "us") handles information when you use the RuleMaster website, Discord bot, and AI-powered server planning features. This policy is based on the currently inspected project implementation.</p>
+
+        <section class="legal-section">
+          <h2>1. Introduction</h2>
+          <p>RuleMaster helps Discord users plan and apply server structures. To provide this functionality, RuleMaster processes limited Discord account and server information, user-submitted prompts, and AI-generated planning data.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>2. Information Collected</h2>
+          <p>Depending on how you use RuleMaster, the Service may process:</p>
+          <ul>
+            <li><strong>Discord account information</strong> provided through Discord authorization, such as your Discord user ID, username/avatar-related profile data, and guild membership/permission information used to determine which servers you can manage.</li>
+            <li><strong>Discord server information</strong> such as server (guild) IDs, server names, role names/IDs, category/channel names/IDs, channel types, and permission overwrite data needed to build previews and apply confirmed changes.</li>
+            <li><strong>AI builder input</strong> such as prompts, selected language/style options, and change requests you submit.</li>
+            <li><strong>AI-generated output</strong> such as proposed server plans, previews, warnings, and conflict information.</li>
+            <li><strong>Operational data</strong> such as authentication/session state, temporary job/plan state, and local browser storage used to keep the website working.</li>
+          </ul>
+        </section>
+
+        <section class="legal-section">
+          <h2>3. Discord User IDs and Server IDs</h2>
+          <p>RuleMaster uses Discord user IDs and server IDs to authenticate users, identify manageable servers, associate requests with the correct Discord server, and apply requested bot actions. Server and channel/role IDs may also be included in server snapshots used for AI planning and conflict matching.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>4. AI Prompts and Generated Content</h2>
+          <p>When you use the AI Server Builder, your prompt and relevant server context (such as the server structure snapshot) may be sent to the RuleMaster API and to the RuleMaster AI worker for processing. The AI worker may generate a plan/preview and may store limited interaction memory in Cloudflare KV (for example, to improve future planning behavior for a server memory key derived from server data). Generated plans may also be temporarily stored by the bot API while you review and confirm them.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>5. Credits and Subscription Information</h2>
+          <p>The inspected RuleMaster code does not currently implement credits, subscriptions, or payment checkout. Therefore, RuleMaster does not currently collect payment card numbers or billing subscription data through its own checkout flow. If paid features are added in the future, this policy should be updated before those features are used.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>6. How Information Is Used</h2>
+          <p>Information is used to:</p>
+          <ul>
+            <li>authenticate you with Discord and show servers you can manage;</li>
+            <li>generate AI server plans, previews, and permission/conflict checks;</li>
+            <li>apply server changes only when you confirm them;</li>
+            <li>operate, secure, debug, and improve the Service;</li>
+            <li>prevent abuse and enforce access controls.</li>
+          </ul>
+        </section>
+
+        <section class="legal-section">
+          <h2>7. Third-Party Services and AI Providers</h2>
+          <p>RuleMaster relies on third-party services to operate. Based on the inspected implementation, these may include:</p>
+          <ul>
+            <li><strong>Discord</strong> — for OAuth login, account/guild data, bot permissions, and server management actions.</li>
+            <li><strong>Cloudflare</strong> — for hosting/running the AI worker, Cloudflare Workers AI model processing, and Cloudflare KV storage used by the worker.</li>
+            <li><strong>GitHub Pages</strong> — for hosting the public website.</li>
+            <li><strong>Bot hosting/runtime infrastructure</strong> — for running the RuleMaster bot/API backend.</li>
+          </ul>
+          <p>These providers may process data according to their own terms and privacy policies.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>8. Data Storage and Retention</h2>
+          <p>Based on the inspected code:</p>
+          <ul>
+            <li><strong>Browser local storage:</strong> the website stores settings/preferences and session-related UI data in your browser (such as auth token, language/style preferences, and AI builder chat state).</li>
+            <li><strong>Temporary in-memory data:</strong> the bot API may keep pending plans/jobs in memory for a limited time (for example, plan/job expiry windows in code).</li>
+            <li><strong>AI worker memory:</strong> the Cloudflare worker may store interaction/planning memory in Cloudflare KV.</li>
+            <li><strong>Bot data files/logs:</strong> the bot stores certain operational configuration/data files needed for bot features and may write operational logs.</li>
+          </ul>
+          <p>No fixed public retention period is hardcoded as a general policy across all systems. Data may be retained only as long as needed for the purposes described above, unless a longer period is required for security, troubleshooting, or legal reasons.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>9. Cookies and Tracking</h2>
+          <p>The website uses browser local storage for functionality. The backend may also use session/authentication mechanisms (such as session cookies or bearer-token based authentication) to keep you signed in and authorize requests. The inspected website code does not show third-party advertising trackers or analytics scripts.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>10. User Privacy Rights</h2>
+          <p>Depending on your location (including where GDPR applies), you may have rights to request access, correction, deletion, restriction, or objection regarding personal data, and data portability where applicable. You may also have the right to lodge a complaint with a supervisory authority.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>11. Data Deletion Requests</h2>
+          <p>You can request deletion of data associated with your use of RuleMaster by contacting support through the official Discord support server. Please include enough information to identify the relevant Discord user/server (for example, IDs) so the request can be reviewed. Some data may need to be retained where necessary for security, abuse prevention, or legal obligations.</p>
+        </section>
+
+        <section class="legal-section">
+          <h2>12. Contact and Support</h2>
+          <p>For privacy questions or data requests, contact us through the official Discord support server:</p>
+          <p><a class="legal-link" href="https://discord.gg/" target="_blank" rel="noopener">Discord Support Server</a></p>
+          <p class="legal-note">No additional contact email or postal address is listed in this document because none was provided in the project configuration.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="landing-footer">
+      <a class="nav-logo" href="index.html"><div class="logo-icon">R</div><span>RuleMaster <em>2.0</em></span></a>
+      <span>YOUR COMMUNITY. YOUR RULES.</span>
+      <div class="footer-links">
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://discord.gg/" target="_blank" rel="noopener">Discord Support Server</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
