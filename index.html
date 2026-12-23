@@ -1,22 +1,57 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0d10">
   <meta name="google-site-verification" content="7orMr2WR_fMtF9Nh_AVxyA19IWDuz5lXAiDFV30ddIo" />
-  <title>RuleMaster 2.0 — KI-gestützter Discord Server Builder</title>
-  <meta name="description" content="Plan Discord roles, categories, and channels with RuleMaster. Review the plan and confirm before changes are made.">
-  <meta property="og:title" content="RuleMaster 2.0 — KI-gestützter Discord Server Builder">
-  <meta property="og:description" content="Describe your Discord server, review the plan, and confirm it before creation.">
+  <title>RuleMaster 2.0 — AI Discord Bot &amp; AI Discord Server Generator</title>
+  <meta name="description" content="RuleMaster 2.0 is an AI Discord bot and AI Discord server generator. Plan roles, categories, channels, and permissions, review conflicts, and apply changes only after confirmation.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://blackluc.github.io/RuleMasterWebsite/">
+  <meta property="og:site_name" content="RuleMaster 2.0">
+  <meta property="og:title" content="RuleMaster 2.0 — AI Discord Bot &amp; AI Discord Server Generator">
+  <meta property="og:description" content="Plan Discord server roles, categories, channels, and permissions with RuleMaster 2.0. Review the AI-generated plan before applying changes.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blackluc.github.io/RuleMasterWebsite/">
+  <meta property="og:image" content="https://blackluc.github.io/RuleMasterWebsite/assets/rulemaster-sentinel.webp">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RuleMaster 2.0 — AI Discord Bot &amp; AI Discord Server Generator">
+  <meta name="twitter:description" content="RuleMaster 2.0 helps you plan Discord server structures with AI, review permissions, and confirm before changes are applied.">
+  <meta name="twitter:image" content="https://blackluc.github.io/RuleMasterWebsite/assets/rulemaster-sentinel.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=12">
   <script src="script.js?v=11" defer></script>
   <script src="ai-builder.js?v=15" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "RuleMaster 2.0",
+        "url": "https://blackluc.github.io/RuleMasterWebsite/",
+        "description": "RuleMaster 2.0 is an AI Discord bot and AI Discord server generator for planning roles, categories, channels, and permissions.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "RuleMaster 2.0",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web, Discord",
+        "url": "https://blackluc.github.io/RuleMasterWebsite/",
+        "description": "RuleMaster 2.0 is an AI-powered Discord bot that helps plan Discord server structures, including roles, categories, channels, and permission previews before confirmation.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <!-- PUBLIC LANDING PAGE -->
@@ -31,7 +66,8 @@
         <nav class="nav-links">
           <a href="#ai-core">AI Server Builder</a>
           <a href="#features">Features</a>
-          <a href="https://discord.gg/" target="_blank" rel="noopener">Support</a>
+          <a href="#about-rulemaster">About</a>
+          <a href="https://discord.gg/" target="_blank" rel="noopener">Discord Support Server</a>
         </nav>
 
         <div class="nav-actions">
@@ -51,11 +87,11 @@
       <div class="hero-scanline" aria-hidden="true"></div>
       <div class="hero-container">
         <div class="hero-content fade-up">
-          <p class="eyebrow"><span class="status-dot"></span> AI SERVER BUILDER</p>
+          <p class="eyebrow"><span class="status-dot"></span> AI DISCORD BOT &amp; SERVER GENERATOR</p>
           <h1 class="hero-tagline">RuleMaster <span class="gradient-text">2.0</span></h1>
-          <h2 class="hero-title">Your server. Planned by AI. Approved by you.</h2>
+          <h2 class="hero-title">AI-powered Discord server generator for real communities.</h2>
           <p class="hero-subtitle">
-            Plan roles, categories, and channels with RuleMaster. Review permissions and existing conflicts before you confirm the build.
+            RuleMaster 2.0 is an AI Discord bot that helps you plan roles, categories, channels, and permissions. Review conflicts and approve every change before it is applied.
           </p>
           <div class="hero-cta">
             <button class="btn btn-discord-lg login-trigger" type="button">
@@ -64,7 +100,7 @@
               </svg>
               <span>Add to Discord</span>
             </button>
-            <a href="#ai-core" class="btn btn-secondary">✦ See example</a>
+            <a href="#ai-core" class="btn btn-secondary">âœ¦ See example</a>
           </div>
         </div>
 
@@ -102,13 +138,13 @@
       <div class="ai-showcase-container">
         <div class="ai-showcase-head">
           <div>
-            <p class="eyebrow eyebrow-accent">✦ AI-POWERED SERVER PLANNING</p>
+            <p class="eyebrow eyebrow-accent">âœ¦ AI-POWERED SERVER PLANNING</p>
             <h2>Describe your server. <span class="gradient-text">Our AI builds it.</span></h2>
             <p class="ai-showcase-lead">
               Describe your community. RuleMaster plans roles, categories, channels, and permissions. Existing name conflicts are shown one by one; nothing is created until you confirm.
             </p>
           </div>
-          <button class="btn btn-discord-lg login-trigger" type="button">✦ Start AI Builder</button>
+          <button class="btn btn-discord-lg login-trigger" type="button">âœ¦ Start AI Builder</button>
         </div>
 
         <div class="ai-demo-grid">
@@ -129,10 +165,10 @@
             <div class="ai-pipeline-box">
               <small>EXAMPLE FLOW</small>
               <ol class="ai-demo-stages" id="aiDemoStages">
-                <li class="done">✓ Request</li>
-                <li class="done">✓ Draft plan</li>
-                <li class="done">✓ Check permissions</li>
-                <li class="done">✓ Approval</li>
+                <li class="done">âœ“ Request</li>
+                <li class="done">âœ“ Draft plan</li>
+                <li class="done">âœ“ Check permissions</li>
+                <li class="done">âœ“ Approval</li>
               </ol>
             </div>
           </div>
@@ -159,7 +195,7 @@
                   <div id="aiDemoRoles" class="ai-role-chips"></div>
                 </div>
                 <div class="ai-safety-box">
-                  <strong>🛡 Permission &amp; conflict safety</strong>
+                  <strong>ðŸ›¡ Permission &amp; conflict safety</strong>
                   <p id="aiDemoSafety">@everyone: info channels read-only; team area private. Conflicts are shown one by one for review.</p>
                 </div>
               </div>
@@ -171,7 +207,47 @@
 
         <div class="ai-pillars">
           <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">??</span><span class="feature-number">/05</span></div><h3>Logging &amp; Stats</h3><p class="feature-tagline">Nothing slips through.</p><p>Dedicated event logs, member info, and clear server statistics.</p></article>
-        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-number">/06</span></div><h3>Roblox</h3><p class="feature-tagline">Connect worlds.</p><p>Look up Roblox players and games directly from your Discord server.</p></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon" aria-hidden="true">â–¦</span><span class="feature-number">/06</span></div><h3>Roblox</h3><p class="feature-tagline">Connect worlds.</p><p>Look up Roblox players and games directly from your Discord server.</p></article>
+      </div>
+    </section>
+
+    <section id="about-rulemaster" class="features-section seo-content-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-accent">ABOUT RULEMASTER 2.0</p>
+          <h2>What RuleMaster 2.0 does</h2>
+        </div>
+      </div>
+      <div class="seo-content-grid">
+        <article class="feature-card seo-content-card">
+          <h3>AI Discord server generator</h3>
+          <p>RuleMaster 2.0 helps you turn a server idea into a structured plan. It can propose roles, categories, channels, and permission setups so you can review them before anything is created in Discord.</p>
+        </article>
+        <article class="feature-card seo-content-card">
+          <h3>Built for safe changes</h3>
+          <p>Instead of applying changes blindly, RuleMaster 2.0 shows a preview and conflict checks first. You decide what to keep, edit, or apply, which makes it useful for new servers and existing communities.</p>
+        </article>
+        <article class="feature-card seo-content-card">
+          <h3>Discord bot features</h3>
+          <p>Beyond AI planning, RuleMaster includes Discord bot tools such as moderation, welcome flows, reaction roles, tickets, logs, and server utilities. Features depend on the bot setup and permissions you grant.</p>
+        </article>
+      </div>
+      <div class="seo-faq">
+        <h3>Common questions</h3>
+        <div class="seo-faq-list">
+          <details class="seo-faq-item">
+            <summary>What is RuleMaster 2.0?</summary>
+            <p>RuleMaster 2.0 is a Discord bot and web dashboard with an AI Server Builder. It helps server owners plan Discord roles, channels, categories, and permissions.</p>
+          </details>
+          <details class="seo-faq-item">
+            <summary>Does RuleMaster 2.0 apply changes automatically?</summary>
+            <p>No. The AI builder is designed to show a plan first. You review the preview and confirm before changes are applied.</p>
+          </details>
+          <details class="seo-faq-item">
+            <summary>Where can I find the legal pages?</summary>
+            <p>You can read the <a class="legal-link" href="terms.html">Terms of Service</a> and <a class="legal-link" href="privacy.html">Privacy Policy</a>, or join the <a class="legal-link" href="https://discord.gg/" target="_blank" rel="noopener">Discord Support Server</a>.</p>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -195,14 +271,14 @@
       </a>
 
       <nav class="nav">
-        <a href="javascript:void(0)" data-page="dashboard" class="active"><span class="nav-symbol" aria-hidden="true">◫</span> <span>Dashboard</span></a>
-        <a href="javascript:void(0)" data-page="servers"><span class="nav-symbol" aria-hidden="true">▦</span> <span>Servers</span></a>
-        <a href="javascript:void(0)" data-page="ai-builder"><span class="nav-symbol" aria-hidden="true">✦</span> <span>AI Server Builder</span></a>
-        <a href="javascript:void(0)" data-page="commands"><span class="nav-symbol" aria-hidden="true">⌘</span> <span>Commands</span></a>
-        <a href="javascript:void(0)" data-page="settings"><span class="nav-symbol" aria-hidden="true">⚙</span> <span>Settings</span></a>
+        <a href="javascript:void(0)" data-page="dashboard" class="active"><span class="nav-symbol" aria-hidden="true">â—«</span> <span>Dashboard</span></a>
+        <a href="javascript:void(0)" data-page="servers"><span class="nav-symbol" aria-hidden="true">â–¦</span> <span>Servers</span></a>
+        <a href="javascript:void(0)" data-page="ai-builder"><span class="nav-symbol" aria-hidden="true">âœ¦</span> <span>AI Server Builder</span></a>
+        <a href="javascript:void(0)" data-page="commands"><span class="nav-symbol" aria-hidden="true">âŒ˜</span> <span>Commands</span></a>
+        <a href="javascript:void(0)" data-page="settings"><span class="nav-symbol" aria-hidden="true">âš™</span> <span>Settings</span></a>
         <div class="nav-sep"></div>
         <a href="https://discord.gg/" target="_blank" rel="noopener"><span class="nav-symbol" aria-hidden="true">?</span> <span>Support</span></a>
-        <a href="javascript:void(0)" data-page="docs"><span class="nav-symbol" aria-hidden="true">▤</span> <span>Documentation</span></a>
+        <a href="javascript:void(0)" data-page="docs"><span class="nav-symbol" aria-hidden="true">â–¤</span> <span>Documentation</span></a>
       </nav>
 
       <div class="profile">
@@ -211,15 +287,15 @@
           <strong id="userName">User</strong>
           <small id="userId"></small>
         </div>
-        <button id="logoutBtn" class="icon-btn" title="Logout" aria-label="Logout">↪</button>
+        <button id="logoutBtn" class="icon-btn" title="Logout" aria-label="Logout">â†ª</button>
       </div>
     </aside>
 
     <div class="main">
       <header class="topbar">
-        <button id="menuBtn" class="icon-btn menu-btn" aria-label="Open menu">☰</button>
+        <button id="menuBtn" class="icon-btn menu-btn" aria-label="Open menu">â˜°</button>
         <h2 id="pageTitle">Dashboard</h2>
-        <a class="btn btn-discord-sm" id="inviteTop" href="https://discord.com/oauth2/authorize?client_id=1554166316628320306&amp;permissions=8&amp;scope=bot%20applications.commands" target="_blank" rel="noopener">＋ Add RuleMaster</a>
+        <a class="btn btn-discord-sm" id="inviteTop" href="https://discord.com/oauth2/authorize?client_id=1554166316628320306&amp;permissions=8&amp;scope=bot%20applications.commands" target="_blank" rel="noopener">ï¼‹ Add RuleMaster</a>
       </header>
       <main id="content" class="content"></main>
     </div>
@@ -236,7 +312,7 @@
           roles: ["Admin", "Moderator", "Tournament Host", "Verified Gamer", "Member"],
           categories: [
             { name: "INFO & START", channels: ["# welcome", "# rules-and-info", "# announcements"] },
-            { name: "COMMUNITY & LFG", channels: ["# general-chat", "# looking-for-group", "🔊 Squad Voice #1"] },
+            { name: "COMMUNITY & LFG", channels: ["# general-chat", "# looking-for-group", "ðŸ”Š Squad Voice #1"] },
             { name: "SUPPORT & MODERATION", channels: ["# ticket-panel", "# mod-logs"] }
           ],
           safety: "@everyone: info channels read-only; team area private. Review conflicts one by one."
@@ -247,17 +323,17 @@
           roles: ["Lead Dev", "Scripter", "3D Builder", "QA Tester", "Community"],
           categories: [
             { name: "STUDIO HQ", channels: ["# dev-updates", "# sneak-peeks"] },
-            { name: "DEVELOPMENT", channels: ["# luau-help", "# bug-reports", "🔊 Dev Standup"] }
+            { name: "DEVELOPMENT", channels: ["# luau-help", "# bug-reports", "ðŸ”Š Dev Standup"] }
           ],
           safety: "@everyone: studio updates read-only; tester area role-protected. Review conflicts one by one."
         },
         creator: {
           title: "Creator Hub Blueprint",
-          prompt: ""Ein Creator-Server für YouTube & Twitch mit Live-Alerts, Clips, Events und VIP-Bereich."",
+          prompt: ""Ein Creator-Server fÃ¼r YouTube & Twitch mit Live-Alerts, Clips, Events und VIP-Bereich."",
           roles: ["Creator", "Mod Team", "VIP", "Subscriber", "Viewer"],
           categories: [
             { name: "STREAM & NEWS", channels: ["# live-alerts", "# upload-feed"] },
-            { name: "HANGOUT", channels: ["# chat-lounge", "# clips-und-memes", "🔊 Community Stage"] }
+            { name: "HANGOUT", channels: ["# chat-lounge", "# clips-und-memes", "ðŸ”Š Community Stage"] }
           ],
           safety: "@everyone: news channels read-only; VIP area private. Review conflicts one by one."
         }
@@ -314,3 +390,4 @@
   </script>
 </body>
 </html>
+
